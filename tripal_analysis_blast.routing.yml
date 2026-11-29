@@ -14,3 +14,11 @@ tripal_analysis_blast.configuration:
     _form: '\Drupal\tripal_analysis_blast\Form\TripalAnalysisBlastConfigurationForm'
   requirements:
     _permission: 'administer tripal'
+
+tripal_analysis_blast.field_installation:
+  path: '/admin/tripal/extension/tripal_analysis_blast/fields'
+  defaults:
+    _title: 'Tripal Analysis Blast: Field Installation'
+    _form: '\Drupal\tripal_analysis_blast\Form\TripalAnalysisBlastFieldInstallationForm'
+  requirements:
+    _permission: 'administer tripal'

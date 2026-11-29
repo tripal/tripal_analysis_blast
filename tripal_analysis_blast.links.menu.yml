@@ -1,4 +1,4 @@
-# Menu - Configuring Tripal BLAST.
+# Menu - Configuring Tripal Analysis Blast.
 # Group in admin/tripal/extension
 tripal_analysis_blast.menu:
   title: 'Tripal Analysis Blast'
@@ -13,3 +13,10 @@ tripal_analysis_blast.configuration:
   route_name: 'tripal_analysis_blast.configuration'
   parent: 'tripal_analysis_blast.menu'
   weight: 1
+
+tripal_analysis_blast.field_installation:
+  title: 'Tripal Analysis Blast: Field Installation'
+  description: 'Install fields used by this module on new content types.'
+  route_name: 'tripal_analysis_blast.field_installation'
+  parent: 'tripal_analysis_blast.menu'
+  weight: 2

@@ -3,8 +3,6 @@
 use Symfony\Component\Yaml\Yaml;
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Messenger\Messenger;
-use Drupal\field\Entity\FieldConfig;
-use Drupal\tripal_analysis_blast\Plugin\Field\FieldType\ChadoBlastResultsTypeDefault;
 use Drupal\tripal_chado\ChadoCustomTables\ChadoCustomTable;
 use Drupal\tripal_chado\Database\ChadoSchema;
 use Drupal\tripal_chado\Entity\ChadoTermMapping;
