@@ -3,6 +3,8 @@
 namespace Drupal\tripal_analysis_blast\Services;
 
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\tripal_analysis_blast\Plugin\Field\FieldType\ChadoBlastResultsTypeDefault;
 use Drupal\tripal_chado\ChadoCustomTables\ChadoCustomTable;
 use Drupal\tripal_chado\Database\ChadoConnection;
 use Symfony\Component\Yaml\Yaml;
@@ -145,10 +147,10 @@ class TripalAnalysisBlastRebuildService {
         $field_definition['name'] = $bundle->getId() . '_' . $field_definition['name'];
 
         // Skip if field already exists.
-        $field_id = 'tripal_entity.' . $bundle->getId() . '.' . $field_plugin_id;
-        $field = FieldConfig::load($field_id);
+        $machine_name = $bundle->getId() . '_' . $field_plugin_id;
+        $field = FieldConfig::loadByName('tripal_entity', $bundle->getId(), $machine_name);
         if (!$field instanceof FieldConfig) {
-          // Add the field to the bundle.
+          // Add the field to the bundle. A logger message is also generated.
           $messages[] = $this->t('Added the "@field_plugin_id" field to the "@bundle_id" content type.',
             ['@field_plugin_id' => $field_plugin_id, '@bundle_id' => $bundle->getId()]);
           $fields_service->addBundleField($field_definition);
