@@ -48,6 +48,25 @@ class TripalAnalysisBlastHooks {
   }
 
   /**
+   * Implements hook_theme().
+   *
+   * Used by Tripal Analysis Blast UI page.
+   */
+  #[Hook('theme')]
+  public function theme(array $existing, $type, $theme, $path) {
+    $context_links = [
+      // MISC/ADMIN.
+      'link_config' => '#',
+    ];
+    return [
+      'theme-tripal-analysis-blast-help' => [
+        'variables' => ['context_links' => $context_links],
+        'template' => 'template-tripal-analysis-blast-help',
+      ],
+    ];
+  }
+
+  /**
    * Implements hook_rebuild().
    */
   #[Hook('rebuild')]

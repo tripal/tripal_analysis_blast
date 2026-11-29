@@ -22,3 +22,11 @@ tripal_analysis_blast.field_installation:
     _form: '\Drupal\tripal_analysis_blast\Form\TripalAnalysisBlastFieldInstallationForm'
   requirements:
     _permission: 'administer tripal'
+
+tripal_analysis_blast.help:
+  path: '/admin/tripal/extension/tripal_analysis_blast/help'
+  defaults:
+    _title: 'Tripal Analysis Blast: Help'
+    _controller: '\Drupal\tripal_analysis_blast\Controller\TripalAnalysisBlastHelpController::help'
+  requirements:
+    _permission: 'administer tripal'

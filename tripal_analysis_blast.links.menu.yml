@@ -20,3 +20,10 @@ tripal_analysis_blast.field_installation:
   route_name: 'tripal_analysis_blast.field_installation'
   parent: 'tripal_analysis_blast.menu'
   weight: 2
+
+tripal_analysis_blast.help:
+  title: 'Tripal Analysis Blast: Help'
+  description: 'Support for setting up the Tripal Analysis Blast module.'
+  route_name: 'tripal_analysis_blast.help'
+  parent: 'tripal_analysis_blast.menu'
+  weight: 3
