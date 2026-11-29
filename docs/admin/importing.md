@@ -133,15 +133,39 @@ then select **Analysis**. An example:
 Import the BLAST XML results
 ----------------------------
 
-First navigate to the importer form **Tripal → Data Loaders → Chado BLAST XML results loader** and the importer page will be presented.
+1. First navigate to the importer form **Tripal → Data Loaders → Chado BLAST XML results loader** and the importer page will be presented.
 In the first section of this form you will provide the location of your xml file.
 There are multiple methods for providing the results file: via an upload interface,
 specifying a remote URL, or a file path that is local to the server.
 ![First section of the importer form](importing_1.png)
 
-Next, specify the analysis you created for this BLAST run.
+2. Specify the analysis you created for this BLAST run.
 
-Then specify the database you created.
+3. Specify the database you created.
 
+4. "Blast XML file extension" is only used if you are importing an entire directory of blast output files
+   that are stored directly on your web server.
 
+5. "Number of hits to be parsed" can be used to limit the number of blast hits that are imported.
+   For some sequences, the number of hits may be quite large, so this allows you to create a limit
+   in these cases.
 
+6. "Query Name RE" is important to link the query sequence to an existing sequence feature on your Tripal site.
+   The default is to extract the first "word" up to the first white space from the FASTA header line.
+   This works well for most situations.
+
+7. "Query Type" is only needed if you have multiple sequence features on your site with the exact same name.
+   For example, you might have both a mRNA and a protein sequence feature that both have the same name.
+   The term entered here can be used to select the correct one.
+
+!!! hint
+    To determine the term used by a content type, navigate to
+    **Tripal → Page Structure** and click "Edit" for the content type of interest.
+    The term will be listed under "Controlled Vocabulary Term".
+
+8. "Use Unique Name" is important if your sequence feature name and uniquename are different.
+   This will depend on the sequences that you have imported into your site.
+
+!!! note
+    Despite its name, "uniquename" may be duplicated for features from different organisms,
+    or for features of different types.
