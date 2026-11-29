@@ -3,6 +3,7 @@
 use Symfony\Component\Yaml\Yaml;
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Messenger\Messenger;
+use Drupal\field\Entity\FieldConfig;
 use Drupal\tripal_analysis_blast\Plugin\Field\FieldType\ChadoBlastResultsTypeDefault;
 use Drupal\tripal_chado\ChadoCustomTables\ChadoCustomTable;
 use Drupal\tripal_chado\Database\ChadoSchema;
@@ -42,6 +43,7 @@ function tripal_analysis_blast_requirements($phase) {
  */
 function tripal_analysis_blast_install() {
   $chado = \Drupal::service('tripal_chado.database');
+  $rebuild_service = \Drupal::service('tripal_analysis_blast.rebuild_service');
 
   // Migrate any existing tripal 3 terms. Only applicable to a migrated site.
   $report = \Drupal::service('tripal_analysis_blast.rebuild_service')->migrateTripalTerms();
@@ -55,10 +57,13 @@ function tripal_analysis_blast_install() {
 
   // Add the custom tables needed to associate Chado content with files.
   tripal_analysis_blast_show_message('Adding custom tables');
-  \Drupal::service('tripal_analysis_blast.rebuild_service')->createCustomChadoTables();
+  $rebuild_service->createCustomChadoTables();
 
-  // Add the blast results field to existing feature content types.
-  tripal_analysis_blast_add_fields();
+  // Add the chado_blast_results field to existing feature content types.
+  $messages = $rebuild_service->addTripalAnalysisBlastFields();
+  foreach ($messages as $message) {
+    tripal_analysis_blast_show_message($message);
+  }
 }
 
 /**
@@ -100,47 +105,6 @@ function tripal_analysis_blast_show_message(string $message) {
 function tripal_analysis_blast_create_tripal_terms(): void {
   $terms_init_service = \Drupal::service('tripal_chado.terms_init');
   $terms_init_service->installTerms('tripal_analysis_blast_content_terms');
-}
-
-/**
- * Adds the blast results field to all existing feature content types.
- *
- * @return void
- *   No return value.
- */
-function tripal_analysis_blast_add_fields(): void {
-  // The fields service will be used to add the field from its definition.
-  /** @var \Drupal\tripal\Services\TripalFieldCollection $fields_service **/
-  $fields_service = \Drupal::service('tripal.tripalfield_collection');
-
-  // The entity type manager service is used to get the list of bundles.
-  /** @var \Drupal\Core\Entity\EntityTypeManager $entity_type_manager **/
-  $entity_type_manager = \Drupal::entityTypeManager();
-
-  // This is the ID of the field to install.
-  $field_plugin_id = 'chado_blast_results';
-
-  // Get a list of all content types (i.e. bundles).
-  $entity_type_storage = $entity_type_manager->getStorage('tripal_entity_type');
-  /** @var \Drupal\tripal\Entity\TripalEntityType[] $bundles **/
-  $bundles = $entity_type_storage->loadMultiple();
-
-  // For each content type (bundle), get its base table.
-  /** @var Drupal\tripal\Entity\TripalEntityType $bundle **/
-  foreach ($bundles as $bundle) {
-
-    // Directly call discover() for only the chado_blast_results field
-    // to get the field definition. If the base table is anything
-    // other than 'feature', this will return an empty array.
-    $field_definitions = ChadoBlastResultsTypeDefault::discover($bundle, $field_plugin_id, [], [], []);
-
-    // If there is a field definition in the returned array, add the
-    // field to the bundle. If by chance the field already exists,
-    // it will be skipped. This call generates a log message.
-    foreach ($field_definitions as $field_definition) {
-      $fields_service->addBundleField($field_definition);
-    }
-  }
 }
 
 /**
