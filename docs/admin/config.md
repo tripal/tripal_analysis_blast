@@ -36,7 +36,8 @@ in the field formatter settings.
 
 3. Click the "Default" tab.
 
-4. Click the gear icon at the far right on the "Blast Results" field.
+4. Click the gear icon at the far right on the "Blast Results" field. You will see the following option:
+   ![Blast Results formatter settings](config_formatter_1.png)
 
 5. Modify the displayed value, then click "Update".
 
