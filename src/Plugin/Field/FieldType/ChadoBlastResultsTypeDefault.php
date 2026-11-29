@@ -167,6 +167,7 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
     $options += [
       'id' => self::$id,
       'table' => 'blast_hit_data',
+      'name' => 'chado_blast_results',
       'base_column' => 'feature_id',
       'label' => 'Blast Results',
       'termIdSpace' => 'format',
