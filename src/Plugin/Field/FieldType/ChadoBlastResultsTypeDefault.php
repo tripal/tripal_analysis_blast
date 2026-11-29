@@ -166,16 +166,15 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
     // Specific settings for this field.
     $options += [
       'id' => self::$id,
-      'table' => 'feature',
-      'label' => 'Blast Analyses',
+      'table' => 'blast_hit_data',
+      'base_column' => 'feature_id',
+      'label' => 'Blast Results',
       'termIdSpace' => 'format',
       'termAccession' => '1333',
       'description' => 'Results of a sequence database search using BLAST.',
     ];
-
     // Call the parent discover() with this field's specific options.
     $field_list = parent::discover($bundle, $field_id, $field_types, $field_instances, $options);
-
     return $field_list;
   }
 
