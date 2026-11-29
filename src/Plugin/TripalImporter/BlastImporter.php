@@ -228,7 +228,7 @@ class BlastImporter extends ChadoImporterBase {
     $form['no_parsed'] = [
       '#title' => $this->t('Number of hits to be parsed'),
       '#type' => 'number',
-      '#description' => $this->t("The number of hits to be parsed. Tripal will parse only top 10 hits if you input '10' in this field. Enter a value of zero to parse all hits. Default is to parse only the top 25 hits per match."),
+      '#description' => $this->t("The number of hits to be parsed. Tripal will parse only the top 10 hits if you input '10' in this field. Enter a value of zero to parse all hits. Default is to parse only the top 25 hits per match."),
       '#default_value' => '25',
       '#min' => 0,
     ];
