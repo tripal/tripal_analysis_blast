@@ -1,0 +1,28 @@
+id: 'tripal_analysis_blast'
+label: 'Tripal Analysis Blast Content Types'
+description: 'Content types added by the Tripal Analysis Blast module'
+dependencies:
+    module:
+        - 'tripal_analysis_blast'
+    enforced:
+        module:
+            - 'tripal_analysis_blast'
+content_types:
+    -   label: 'BLAST Results'
+        term: 'format:1333'
+        help_text: 'Results of a sequence database search using some variant of BLAST. This includes score data, alignment data and summary table.'
+        category: 'Genomic'
+        id: 'blast_analysis'
+        title_format: '[analysis_name]'
+        url_format: 'blast_analysis/[TripalEntity__entity_id]'
+        settings:
+            chado_base_table: 'analysis'
+    -   label: 'Polypeptide'
+        term: 'SO:0000104'
+        help_text: 'A sequence of amino acids linked by peptide bonds'
+        category: 'Genomic'
+        id: 'polypeptide'
+        title_format: '[polypeptide_name]'
+        url_format: 'polypeptide/[TripalEntity__entity_id]'
+        settings:
+            chado_base_table: 'feature'
