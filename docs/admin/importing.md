@@ -58,10 +58,14 @@ Sequence type depends on what you have in your FASTA file.
 If you have protein sequences, you might select "polypeptide (SO:0000104)".
 If you have mRNA sequences, you might select "mRNA (SO:0000234)".
 
+!!! note
+    Polypeptide is not a default Tripal content type. If you want to create protein
+    pages, you will need to create a custom content type for them.
+
 Adding a reference to a BLAST Database to your site
 ---------------------------------------------------
 
-A BLAST analysis involves running the NCBI blast program using a set of sequences,
+A BLAST analysis involves running the NCBI blast+ program using a set of sequences,
 and looking for matches in some database. A database is simply a collection of
 multiple sequences. The collection can be relatively small, or it can be enormous
 such as the NCBI nr and [ExPASy SwissProt](https://www.expasy.org/resources/uniprotkb-swiss-prot)
@@ -72,7 +76,7 @@ used for performing the BLAST search, even if it is a database that you created 
 
 In Tripal, creating a database is done by a site administrator by navigating to 
 **Tripal → Tripal Terms → Manage External Databases**
-and then clicking on **Add a new database**.
+and then clicking on **+ Add a new database**.
 
 As an example, suppose we have a genome assembly with gene prediction protein sequences,
 and we performed a `blastp` analysis of those predictions using the ExPASy SwissProt database.
