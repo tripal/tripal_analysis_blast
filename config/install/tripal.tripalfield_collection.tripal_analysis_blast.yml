@@ -2,528 +2,879 @@ id: 'tripal_analysis_blast'
 label: 'Tripal Analysis Blast Fields'
 description: 'Default field configurations provided by the Tripal Analysis Blast module'
 dependencies:
+  module:
+    - 'tripal_analysis_blast'
+  enforced:
     module:
-        - 'tripal_analysis_blast'
-    enforced:
-        module:
-            - 'tripal_analysis_blast'
+      - 'tripal_analysis_blast'
 fields:
-
-## Polypeptide ##
-
-    -   name: polypeptide_name
-        content_type: 'polypeptide'
-        label: Name
-        type: chado_string_type_default
-        description: The name of the item.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: name
-            max_length: 255
-        settings:
-            termIdSpace: schema
-            termAccession: name
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 10
-          form:
-            default:
-              region: content
-              weight: 10
-
-    -   name: polypeptide_uniquename
-        content_type: 'polypeptide'
-        label: Unique Name
-        type: chado_text_type_default
-        description: A name that uniquely identifies the polypeptide within the organism.
-        cardinality: 1
-        required: true
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: uniquename
-        settings:
-            termIdSpace: data
-            termAccession: '0842'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 15
-          form:
-            default:
-              region: content
-              weight: 15
-              settings:
-                filter_format: plain_text
-                num_rows: 1
-
-    -   name: polypeptide_sequence
-        content_type: 'polypeptide'
-        label: Sequence Residues
-        type: chado_sequence_type_default
-        description: One or more molecular sequences, possibly with associated annotation.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: residues
-        settings:
-            termIdSpace: data
-            termAccession: '2044'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 20
-          form:
-            default:
-              region: content
-              weight: 20
-
-    -   name: polypeptide_length
-        content_type: 'polypeptide'
-        label: Sequence Length
-        type: chado_sequence_length_type_default
-        description: The size (length) of a sequence, subsequence or region in a sequence, or range(s) of lengths.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: seqlen
-        settings:
-            termIdSpace: data
-            termAccession: '1249'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 25
-          form:
-            default:
-              region: content
-              weight: 25
-
-    -   name: polypeptide_sequence_md5checksum
-        content_type: 'polypeptide'
-        label: Sequence MD5 Checksum
-        type: chado_sequence_checksum_type_default
-        description: The 32-character checksum of the sequence, calculated using the MD5 algorithm.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: md5checksum
-        settings:
-            termIdSpace: data
-            termAccession: '2190'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 30
-          form:
-            default:
-              region: content
-              weight: 30
-
-    -   name: polypeptide_organism
-        content_type: 'polypeptide'
-        label: Organism
-        type: chado_organism_type_default
-        description: A material entity that is an individual living system, such as animal, plant, bacteria or virus, that is capable of replicating or reproducing, growth and maintenance in the right environment. An organism may be unicellular or made up, like humans, of many billions of cells divided into specialized tissues and organs.
-        cardinality: 1
-        required: true
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: organism_id
-        settings:
-            termIdSpace: OBI
-            termAccession: '0100026'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 10
-          form:
-            default:
-              region: content
-              weight: 10
-
-    -   name: polypeptide_type
-        content_type: 'polypeptide'
-        label: Type
-        type: chado_additional_type_type_default
-        description: An additional type for the item, typically used for adding more specific types from external vocabularies in microdata syntax. This is a relationship between something and a class that the thing is in.
-        cardinality: 1
-        required: true
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                type_table: feature
-                type_column: type_id
-        settings:
-            termIdSpace: SO
-            termAccession: '0000104'
-            fixed_value: SO:0000104
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 10
-          form:
-            default:
-              region: content
-              weight: 10
-
-    -   name: polypeptide_relationship
-        content_type: 'polypeptide'
-        label: Relationship
-        type: chado_relationship_type_default
-        description: 'Sequence features related to this polypeptide. Think of relationship statements as sentences: SUBJECT TYPE OBJECT (e.g. "Sara (subject) is the mother of (type) Jacob (object)"). By default the current polypeptide is the subject; chose Reverse if the object is the current polypeptide.'
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: name
-                linker_table: feature_relationship
-                subject_column: subject_id
-                object_column: object_id
-        settings:
-            termIdSpace: 'SBO'
-            termAccession: '0000374'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 49
-          form:
-            default:
-              region: content
-              weight: 49
-
-    -   name: polypeptide_contact
-        content_type: 'polypeptide'
-        label: Contact
-        type: chado_contact_type_default
-        description: An individual or organization that serves as a contact for this record.
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                linker_table: feature_contact
-                linker_fkey_column: contact_id
-        settings:
-            termIdSpace: NCIT
-            termAccession: C47954
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 80
-          form:
-            default:
-              region: content
-              weight: 80
-
-    -   name: polypeptide_pub
-        content_type: 'polypeptide'
-        label: Publication
-        type: chado_pub_type_default
-        description: Associates a publication (e.g. journal article, conference proceedings, book chapter, etc.) with this record.
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                linker_table: feature_pub
-                linker_fkey_column: pub_id
-        settings:
-            termIdSpace: TPUB
-            termAccession: '0000002'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 82
-          form:
-            default:
-              region: content
-              weight: 82
-
-    -   name: polypeptide_project
-        content_type: 'polypeptide'
-        label: Project
-        type: chado_project_type_default
-        description: The project which this polypeptide is a part of
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                linker_table: project_feature
-                linker_fkey_column: project_id
-        settings:
-            termIdSpace: NCIT
-            termAccession: C47885
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 84
-          form:
-            default:
-              region: content
-              weight: 84
-
-    -   name: polypeptide_is_analysis
-        content_type: 'polypeptide'
-        label: Is Analysis
-        type: chado_boolean_type_default
-        description: Indicates if this feature was predicted computationally using another feature.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: is_analysis
-        settings:
-            termIdSpace: local
-            termAccession: is_analysis
-            fixed_value: local:is_analysis
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 90
-          form:
-            default:
-              region: content
-              weight: 90
-
-    -   name: polypeptide_is_obsolete
-        content_type: 'polypeptide'
-        label: Is Obsolete
-        type: chado_boolean_type_default
-        description: Indicates if this record is obsolete.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: is_obsolete
-        settings:
-            termIdSpace: local
-            termAccession: is_obsolete
-            fixed_value: local:is_obsolete
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 98
-          form:
-            default:
-              region: content
-              weight: 98
-
-    -   name: polypeptide_timeaccessioned
-        content_type: 'polypeptide'
-        label: Time Accessioned
-        type: chado_datetime_type_default
-        description: The date and time at which this record was first added to the database.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: timeaccessioned
-        settings:
-            termIdSpace: local
-            termAccession: timeaccessioned
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 100
-              settings:
-                hide_condition: 'if_value'
-                hide_value: '-infinity'
-          form:
-            default:
-              region: content
-              weight: 100
-
-    -   name: polypeptide_timelastmodified
-        content_type: 'polypeptide'
-        label: Time Last Modified
-        type: chado_datetime_type_default
-        description: The date and time at which this record was last modified.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: timelastmodified
-        settings:
-            termIdSpace: local
-            termAccession: timelastmodified
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 102
-              settings:
-                hide_condition: 'if_value'
-                hide_value: '-infinity'
-          form:
-            default:
-              region: content
-              weight: 102
-
-    -   name: polypeptide_synonym
-        content_type: 'polypeptide'
-        label: Synonyms
-        type: chado_synonym_type_default
-        description: Alternate names, aliases or synonyms for this record.
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                linker_table: feature_synonym
-                linker_fkey_column: feature_id
-        settings:
-            termIdSpace: schema
-            termAccession: alternateName
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 66
-          form:
-            default:
-              region: content
-              weight: 66
-
-    -   name: polypeptide_dbxref
-        content_type: 'polypeptide'
-        label: Primary Database Reference
-        type: chado_dbxref_type_default
-        description: The ID where this record may be available in an external online database.
-        cardinality: 1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                base_column: dbxref_id
-        settings:
-            termIdSpace: SBO
-            termAccession: '0000554'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 68
-          form:
-            default:
-              region: content
-              weight: 68
-
-    -   name: polypeptide_dbxref_ann
-        content_type: 'polypeptide'
-        label: Database Reference Annotations
-        type: chado_dbxref_type_default
-        description: The IDs where this record may be available in other external online databases.
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                linker_table: feature_dbxref
-                linker_fkey_column: dbxref_id
-        settings:
-            termIdSpace: SBO
-            termAccession: '0000552'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 68
-          form:
-            default:
-              region: content
-              weight: 68
-
-    -   name: polypeptide_sequence_coordinates
-        content_type: 'polypeptide'
-        label: Sequence Coordinates
-        type: chado_sequence_coordinates_default
-        description: Locations on reference sequences where the feature is located.
-        cardinality: -1
-        required: false
-        storage_settings:
-            storage_plugin_id: chado_storage
-            storage_plugin_settings:
-                base_table: feature
-                linker_table: featureloc
-                linker_fkey_column: feature_id
-        settings:
-            termIdSpace: data
-            termAccession: '2012'
-        display:
-          view:
-            default:
-              region: content
-              label: above
-              weight: 10
-          form:
-            default:
-              region: content
-              weight: 10
+  ## Blast Analysis ##
+  - name: 'blast_analysis_type'
+    content_type: 'blast_analysis'
+    label: 'Type'
+    type: 'chado_additional_type_type_default'
+    description: 'An additional type for the item, typically used for adding more specific types from external vocabularies in microdata syntax. This is a relationship between something and a class that the thing is in.'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        type_table: 'analysisprop'
+        type_column: 'type_id'
+    settings:
+      termIdSpace: 'format'
+      termAccession: '1333'
+      fixed_value: 'format:1333'
+    display:
+      view:
+        default:
+          region: 'hidden'
+          label: 'above'
+          weight: 0
+      form:
+        default:
+          region: 'content'
+          weight: 0
+  - name: 'blast_analysis_timeexecuted'
+    content_type: 'blast_analysis'
+    label: 'Date and Time Executed'
+    type: 'chado_datetime_type_default'
+    description: 'The date and time at which this analysis was performed.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'timeexecuted'
+    settings:
+      termIdSpace: 'local'
+      termAccession: 'timeexecuted'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 50
+          settings:
+            hide_condition: 'if_value'
+            hide_value: '-infinity'
+      form:
+        default:
+          region: 'content'
+          weight: 50
+  - name: 'blast_analysis_name'
+    content_type: 'blast_analysis'
+    label: 'Name'
+    type: 'chado_string_type_default'
+    description: 'A descriptive name of the analysis that will summarize its purpose and/or results succinctly.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'name'
+      max_length: 255
+    settings:
+      termIdSpace: 'schema'
+      termAccession: 'name'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 10
+      form:
+        default:
+          region: 'content'
+          weight: 10
+  - name: 'blast_analysis_description'
+    content_type: 'blast_analysis'
+    label: 'Description'
+    type: 'chado_text_type_default'
+    description: 'Fully describe the analysis beyond what can be captured by the other fields. It is good to include information about why you did the analysis and what it''s results are, as well as, information needed to help it be reproducable and to help others reuse any associated data.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'description'
+    settings:
+      termIdSpace: 'schema'
+      termAccession: 'description'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 15
+      form:
+        default:
+          region: 'content'
+          weight: 15
+  - name: 'blast_analysis_software'
+    content_type: 'blast_analysis'
+    label: 'Software Name'
+    type: 'chado_string_type_default'
+    description: 'The program name (e.g. blastx, blastp, sim4, genscan) or a very brief name for the pipeline, workflow or method. If it is not published or publicly available then we suggest choosing a short descriptive name and fully describing the script, pipeline or workflow in the analysis description (or other more applicable field if available).'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'program'
+      max_length: 255
+    settings:
+      termIdSpace: 'SWO'
+      termAccession: '0000001'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 20
+      form:
+        default:
+          region: 'content'
+          weight: 20
+  - name: 'blast_analysis_program_version'
+    content_type: 'blast_analysis'
+    label: 'Software Version'
+    type: 'chado_string_type_default'
+    description: 'The version of the program, pipeline, workflow or method used to perform this analysis. (e.g. TBLASTX 2.0MP-WashU [09-Nov-2000]). If there is no version, enter the date the analysis was performed or ''n/a'' if version is not applicable to this analysis.'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'programversion'
+      max_length: 255
+    settings:
+      termIdSpace: 'IAO'
+      termAccession: '0000129'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 25
+      form:
+        default:
+          region: 'content'
+          weight: 25
+  - name: 'blast_analysis_algorithm'
+    content_type: 'blast_analysis'
+    label: 'Algorithm'
+    type: 'chado_string_type_default'
+    description: 'The name of the algorithm used to produce the dataset if different from the program. For example, if you used a proprietary software package that reimplements BLAST for supercluster usage, then the name of that package is the software name above and you put BLAST here.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'algorithm'
+      max_length: 255
+    settings:
+      termIdSpace: 'IAO'
+      termAccession: '0000064'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 30
+      form:
+        default:
+          region: 'content'
+          weight: 30
+  - name: 'blast_analysis_source'
+    content_type: 'blast_analysis'
+    label: 'Data Source Name'
+    type: 'chado_string_type_default'
+    description: 'The name of the dataset used in this analysis. This may be the name a publication or repository gave to the dataset or it may be a short title-like description depending on what is available. In the case of multiple data inputs, this may be a composite name.'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'sourcename'
+      max_length: 255
+    settings:
+      termIdSpace: 'NCIT'
+      termAccession: 'C16493'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 35
+      form:
+        default:
+          region: 'content'
+          weight: 35
+  - name: 'blast_analysis_source_version'
+    content_type: 'blast_analysis'
+    label: 'Data Source Version'
+    type: 'chado_string_type_default'
+    description: 'The version number of the data source (if applicable). If not available, we suggest using the date you accessed/aquired the dataset.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'sourceversion'
+      max_length: 255
+    settings:
+      termIdSpace: 'SIO'
+      termAccession: '001377'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 40
+      form:
+        default:
+          region: 'content'
+          weight: 40
+  - name: 'blast_analysis_source_uri'
+    content_type: 'blast_analysis'
+    label: 'Data Source URI'
+    type: 'chado_text_type_default'
+    description: 'The URI (e.g. web URL) where the source data can be retrieved. Ideally this URL will be a permanent URL or DOI but if that is not available, try to make this URL as specific as possible. For example, use the URL to the page describing this exact dataset rather then just a generic URL to the resource hosting it or a download page hosting multiple datasets.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'sourceuri'
+    settings:
+      termIdSpace: 'data'
+      termAccession: '1047'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 45
+      form:
+        default:
+          region: 'content'
+          weight: 45
+          settings:
+            filter_format: 'plain_text'
+            num_rows: 1
+  - name: 'blast_analysis_relationship'
+    content_type: 'blast_analysis'
+    label: 'Relationship'
+    type: 'chado_relationship_type_default'
+    description: 'Analyses related to this one. Think of relationship statements as sentences: SUBJECT TYPE OBJECT (e.g. ''Sara (subject) is the mother of (type) Jacob (object)''). By default the current analysis is the subject; chose Reverse if the object is the current analysis.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        base_column: 'name'
+        linker_table: 'analysis_relationship'
+        subject_column: 'subject_id'
+        object_column: 'object_id'
+    settings:
+      termIdSpace: 'SBO'
+      termAccession: '0000374'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 49
+      form:
+        default:
+          region: 'content'
+          weight: 49
+  - name: 'blast_analysis_pub'
+    content_type: 'blast_analysis'
+    label: 'Publication'
+    type: 'chado_pub_type_default'
+    description: 'Associates a publication (e.g. journal article, conference proceedings, book chapter, etc.) with this record. This may be a publication including the results of the analysis and/or publications for datasets used to do the analysis depending on what is available. The publication page must already exist in this site in order to make a link to it here.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        linker_table: 'analysis_pub'
+        linker_fkey_column: 'pub_id'
+    settings:
+      termIdSpace: 'TPUB'
+      termAccession: '0000002'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 50
+      form:
+        default:
+          region: 'content'
+          weight: 50
+  - name: 'blast_analysis_project'
+    content_type: 'blast_analysis'
+    label: 'Project'
+    type: 'chado_project_type_default'
+    description: 'The project which this analysis is a part of or that is related to this analysis. This project page must already exist in order to link it here.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        linker_table: 'project_analysis'
+        linker_fkey_column: 'project_id'
+    settings:
+      termIdSpace: 'NCIT'
+      termAccession: 'C47885'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 60
+      form:
+        default:
+          region: 'content'
+          weight: 60
+  - name: 'blast_analysis_dbxref'
+    content_type: 'blast_analysis'
+    label: 'Database Reference Annotations'
+    type: 'chado_dbxref_type_default'
+    description: 'The IDs where this record may be available in other external online databases. This might be a digital object identifier (DOI; e.g. doi.org/10.1093/bib/bbab238) or unique identifier. The site administrator will have configured the options available under ''Database'' to generate a URL based on this value if the external online database supports it. If the specific option is not available, then contact the site administrator to have it added.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'analysis'
+        linker_table: 'analysis_dbxref'
+        linker_fkey_column: 'dbxref_id'
+    settings:
+      termIdSpace: 'SBO'
+      termAccession: '0000552'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 68
+      form:
+        default:
+          region: 'content'
+          weight: 68
+          ## Polypeptide ##
+  - name: 'polypeptide_name'
+    content_type: 'polypeptide'
+    label: 'Name'
+    type: 'chado_string_type_default'
+    description: 'The name of the item.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'name'
+      max_length: 255
+    settings:
+      termIdSpace: 'schema'
+      termAccession: 'name'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 10
+      form:
+        default:
+          region: 'content'
+          weight: 10
+  - name: 'polypeptide_uniquename'
+    content_type: 'polypeptide'
+    label: 'Unique Name'
+    type: 'chado_text_type_default'
+    description: 'A name that uniquely identifies the polypeptide within the organism.'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'uniquename'
+    settings:
+      termIdSpace: 'data'
+      termAccession: '0842'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 15
+      form:
+        default:
+          region: 'content'
+          weight: 15
+          settings:
+            filter_format: 'plain_text'
+            num_rows: 1
+  - name: 'polypeptide_sequence'
+    content_type: 'polypeptide'
+    label: 'Sequence Residues'
+    type: 'chado_sequence_type_default'
+    description: 'One or more molecular sequences, possibly with associated annotation.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'residues'
+    settings:
+      termIdSpace: 'data'
+      termAccession: '2044'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 20
+      form:
+        default:
+          region: 'content'
+          weight: 20
+  - name: 'polypeptide_length'
+    content_type: 'polypeptide'
+    label: 'Sequence Length'
+    type: 'chado_sequence_length_type_default'
+    description: 'The size (length) of a sequence, subsequence or region in a sequence, or range(s) of lengths.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'seqlen'
+    settings:
+      termIdSpace: 'data'
+      termAccession: '1249'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 25
+      form:
+        default:
+          region: 'content'
+          weight: 25
+  - name: 'polypeptide_sequence_md5checksum'
+    content_type: 'polypeptide'
+    label: 'Sequence MD5 Checksum'
+    type: 'chado_sequence_checksum_type_default'
+    description: 'The 32-character checksum of the sequence, calculated using the MD5 algorithm.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'md5checksum'
+    settings:
+      termIdSpace: 'data'
+      termAccession: '2190'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 30
+      form:
+        default:
+          region: 'content'
+          weight: 30
+  - name: 'polypeptide_organism'
+    content_type: 'polypeptide'
+    label: 'Organism'
+    type: 'chado_organism_type_default'
+    description: 'A material entity that is an individual living system, such as animal, plant, bacteria or virus, that is capable of replicating or reproducing, growth and maintenance in the right environment. An organism may be unicellular or made up, like humans, of many billions of cells divided into specialized tissues and organs.'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'organism_id'
+    settings:
+      termIdSpace: 'OBI'
+      termAccession: '0100026'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 10
+      form:
+        default:
+          region: 'content'
+          weight: 10
+  - name: 'polypeptide_type'
+    content_type: 'polypeptide'
+    label: 'Type'
+    type: 'chado_additional_type_type_default'
+    description: 'An additional type for the item, typically used for adding more specific types from external vocabularies in microdata syntax. This is a relationship between something and a class that the thing is in.'
+    cardinality: 1
+    required: true
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        type_table: 'feature'
+        type_column: 'type_id'
+    settings:
+      termIdSpace: 'SO'
+      termAccession: '0000104'
+      fixed_value: 'SO:0000104'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 10
+      form:
+        default:
+          region: 'content'
+          weight: 10
+  - name: 'polypeptide_relationship'
+    content_type: 'polypeptide'
+    label: 'Relationship'
+    type: 'chado_relationship_type_default'
+    description: 'Sequence features related to this polypeptide. Think of relationship statements as sentences: SUBJECT TYPE OBJECT (e.g. "Sara (subject) is the mother of (type) Jacob (object)"). By default the current polypeptide is the subject; chose Reverse if the object is the current polypeptide.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'name'
+        linker_table: 'feature_relationship'
+        subject_column: 'subject_id'
+        object_column: 'object_id'
+    settings:
+      termIdSpace: 'SBO'
+      termAccession: '0000374'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 49
+      form:
+        default:
+          region: 'content'
+          weight: 49
+  - name: 'polypeptide_contact'
+    content_type: 'polypeptide'
+    label: 'Contact'
+    type: 'chado_contact_type_default'
+    description: 'An individual or organization that serves as a contact for this record.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        linker_table: 'feature_contact'
+        linker_fkey_column: 'contact_id'
+    settings:
+      termIdSpace: 'NCIT'
+      termAccession: 'C47954'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 80
+      form:
+        default:
+          region: 'content'
+          weight: 80
+  - name: 'polypeptide_pub'
+    content_type: 'polypeptide'
+    label: 'Publication'
+    type: 'chado_pub_type_default'
+    description: 'Associates a publication (e.g. journal article, conference proceedings, book chapter, etc.) with this record.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        linker_table: 'feature_pub'
+        linker_fkey_column: 'pub_id'
+    settings:
+      termIdSpace: 'TPUB'
+      termAccession: '0000002'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 82
+      form:
+        default:
+          region: 'content'
+          weight: 82
+  - name: 'polypeptide_project'
+    content_type: 'polypeptide'
+    label: 'Project'
+    type: 'chado_project_type_default'
+    description: 'The project which this polypeptide is a part of'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        linker_table: 'project_feature'
+        linker_fkey_column: 'project_id'
+    settings:
+      termIdSpace: 'NCIT'
+      termAccession: 'C47885'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 84
+      form:
+        default:
+          region: 'content'
+          weight: 84
+  - name: 'polypeptide_is_analysis'
+    content_type: 'polypeptide'
+    label: 'Is Analysis'
+    type: 'chado_boolean_type_default'
+    description: 'Indicates if this feature was predicted computationally using another feature.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'is_analysis'
+    settings:
+      termIdSpace: 'local'
+      termAccession: 'is_analysis'
+      fixed_value: 'local:is_analysis'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 90
+      form:
+        default:
+          region: 'content'
+          weight: 90
+  - name: 'polypeptide_is_obsolete'
+    content_type: 'polypeptide'
+    label: 'Is Obsolete'
+    type: 'chado_boolean_type_default'
+    description: 'Indicates if this record is obsolete.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'is_obsolete'
+    settings:
+      termIdSpace: 'local'
+      termAccession: 'is_obsolete'
+      fixed_value: 'local:is_obsolete'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 98
+      form:
+        default:
+          region: 'content'
+          weight: 98
+  - name: 'polypeptide_timeaccessioned'
+    content_type: 'polypeptide'
+    label: 'Time Accessioned'
+    type: 'chado_datetime_type_default'
+    description: 'The date and time at which this record was first added to the database.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'timeaccessioned'
+    settings:
+      termIdSpace: 'local'
+      termAccession: 'timeaccessioned'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 100
+          settings:
+            hide_condition: 'if_value'
+            hide_value: '-infinity'
+      form:
+        default:
+          region: 'content'
+          weight: 100
+  - name: 'polypeptide_timelastmodified'
+    content_type: 'polypeptide'
+    label: 'Time Last Modified'
+    type: 'chado_datetime_type_default'
+    description: 'The date and time at which this record was last modified.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'timelastmodified'
+    settings:
+      termIdSpace: 'local'
+      termAccession: 'timelastmodified'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 102
+          settings:
+            hide_condition: 'if_value'
+            hide_value: '-infinity'
+      form:
+        default:
+          region: 'content'
+          weight: 102
+  - name: 'polypeptide_synonym'
+    content_type: 'polypeptide'
+    label: 'Synonyms'
+    type: 'chado_synonym_type_default'
+    description: 'Alternate names, aliases or synonyms for this record.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        linker_table: 'feature_synonym'
+        linker_fkey_column: 'feature_id'
+    settings:
+      termIdSpace: 'schema'
+      termAccession: 'alternateName'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 66
+      form:
+        default:
+          region: 'content'
+          weight: 66
+  - name: 'polypeptide_dbxref'
+    content_type: 'polypeptide'
+    label: 'Primary Database Reference'
+    type: 'chado_dbxref_type_default'
+    description: 'The ID where this record may be available in an external online database.'
+    cardinality: 1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        base_column: 'dbxref_id'
+    settings:
+      termIdSpace: 'SBO'
+      termAccession: '0000554'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 68
+      form:
+        default:
+          region: 'content'
+          weight: 68
+  - name: 'polypeptide_dbxref_ann'
+    content_type: 'polypeptide'
+    label: 'Database Reference Annotations'
+    type: 'chado_dbxref_type_default'
+    description: 'The IDs where this record may be available in other external online databases.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        linker_table: 'feature_dbxref'
+        linker_fkey_column: 'dbxref_id'
+    settings:
+      termIdSpace: 'SBO'
+      termAccession: '0000552'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 68
+      form:
+        default:
+          region: 'content'
+          weight: 68
+  - name: 'polypeptide_sequence_coordinates'
+    content_type: 'polypeptide'
+    label: 'Sequence Coordinates'
+    type: 'chado_sequence_coordinates_default'
+    description: 'Locations on reference sequences where the feature is located.'
+    cardinality: -1
+    required: false
+    storage_settings:
+      storage_plugin_id: 'chado_storage'
+      storage_plugin_settings:
+        base_table: 'feature'
+        linker_table: 'featureloc'
+        linker_fkey_column: 'feature_id'
+    settings:
+      termIdSpace: 'data'
+      termAccession: '2012'
+    display:
+      view:
+        default:
+          region: 'content'
+          label: 'above'
+          weight: 10
+      form:
+        default:
+          region: 'content'
+          weight: 10
