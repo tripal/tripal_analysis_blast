@@ -57,6 +57,9 @@ function tripal_analysis_blast_install() {
   tripal_analysis_blast_show_message('Adding custom tables');
   $rebuild_service->createCustomChadoTables();
 
+  // Install new content types defined by this module.
+  tripal_analysis_blast_import_content_types();
+
   // Add the chado_blast_results field to existing feature content types.
   $messages = $rebuild_service->addTripalAnalysisBlastFields();
   foreach ($messages as $message) {
@@ -103,6 +106,25 @@ function tripal_analysis_blast_show_message(string $message) {
 function tripal_analysis_blast_create_tripal_terms(): void {
   $terms_init_service = \Drupal::service('tripal_chado.terms_init');
   $terms_init_service->installTerms('tripal_analysis_blast_content_terms');
+}
+
+/**
+ * Creates content types and fields used by this module.
+ *
+ * The two new content types will be blast_analysis and polypeptide, which
+ * are in the "genomic" collection defined by the tripal chado module.
+ *
+ * @return void
+ *   No return value.
+ */
+function tripal_analysis_blast_import_content_types(): void {
+  // Import the content type collection.
+  $content_type_service = \Drupal::service('tripal.tripalentitytype_collection');
+  $content_type_service->install(['tripal_analysis_blast']);
+
+  // Import the fields on the new content types.
+  $fields_service = \Drupal::service('tripal.tripalfield_collection');
+  $fields_service->install(['tripal_analysis_blast']);
 }
 
 /**
