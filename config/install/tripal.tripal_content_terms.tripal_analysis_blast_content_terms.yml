@@ -104,4 +104,4 @@ vocabularies:
     terms:
       - id: 'format:1333'
         name: 'BLAST results'
-        description: 'Format of results of a sequence database search using some variant of BLAST. This includes score data, alignment data and summary table.'
+        description: 'Format of results of a sequence database search using some variant of BLAST. This includes score data, alignment data, and summary table.'
