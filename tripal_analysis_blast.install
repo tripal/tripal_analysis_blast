@@ -1,8 +1,10 @@
 <?php
 
 use Symfony\Component\Yaml\Yaml;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Hook\Attribute\LegacyHook;
 use Drupal\Core\Messenger\Messenger;
+use Drupal\tripal_chado\ChadoBuddy\PluginManagers\ChadoBuddyPluginManager;
 use Drupal\tripal_chado\ChadoCustomTables\ChadoCustomTable;
 use Drupal\tripal_chado\Database\ChadoSchema;
 use Drupal\tripal_chado\Entity\ChadoTermMapping;
@@ -40,8 +42,10 @@ function tripal_analysis_blast_requirements($phase) {
  * @ingroup tripal_analysis_blast
  */
 function tripal_analysis_blast_install() {
-  $chado = \Drupal::service('tripal_chado.database');
+  $drupal_connection = \Drupal::service('database');
+  $chado_connection = \Drupal::service('tripal_chado.database');
   $rebuild_service = \Drupal::service('tripal_analysis_blast.rebuild_service');
+  $buddy_service = \Drupal::service('tripal_chado.chado_buddy');
 
   // Migrate any existing tripal 3 terms. Only applicable to a migrated site.
   $report = \Drupal::service('tripal_analysis_blast.rebuild_service')->migrateTripalTerms();
@@ -56,6 +60,9 @@ function tripal_analysis_blast_install() {
   // Add the custom tables needed to associate Chado content with files.
   tripal_analysis_blast_show_message('Adding custom tables');
   $rebuild_service->createCustomChadoTables();
+
+  // Add default databases and parsers.
+  tripal_analysis_blast_add_default_parsers($drupal_connection, $buddy_service);
 
   // Install new content types defined by this module.
   tripal_analysis_blast_import_content_types();
@@ -106,6 +113,89 @@ function tripal_analysis_blast_show_message(string $message) {
 function tripal_analysis_blast_create_tripal_terms(): void {
   $terms_init_service = \Drupal::service('tripal_chado.terms_init');
   $terms_init_service->installTerms('tripal_analysis_blast_content_terms');
+}
+
+/**
+ * Creates default chado databases and parsers.
+ *
+ * Parsers are stored in the tripal_analysis_blast table.
+ *
+ * @param Drupal\Core\Database\Connection $drupal_connection
+ *   The drupal database connection.
+ * @param Drupal\tripal_chado\ChadoBuddy\PluginManagers\ChadoBuddyPluginManager $buddy_service;
+ *   The chado buddy manager service.
+ *
+ * @return void
+ *   No return value.
+ */
+function tripal_analysis_blast_add_default_parsers(
+  Connection $drupal_connection,
+  ChadoBuddyPluginManager $buddy_service,
+): void {
+
+  // Install chado database records used by the parsers.
+  $db_records = [
+    0 => [
+      'db.name' => 'NCBI GenBank',
+      'db.description' => 'GenBank ® is the NIH genetic sequence database, an annotated collection of all publicly available DNA sequences (Nucleic Acids Research, 2013 Jan;41(D1):D36-42).',
+      'db.urlprefix' => 'https://www.ncbi.nlm.nih.gov/genbank/{accession}',
+      'db.url' => 'https://www.ncbi.nlm.nih.gov/genbank/',
+    ],
+    1 => [
+      'db.name' => 'UniProtKB/Swiss-Prot',
+      'db.description' => 'UniProtKB/Swiss-Prot is the expertly curated component of UniProtKB (produced by the UniProt consortium).',
+      'db.urlprefix' => 'https://www.uniprot.org/uniprot/',
+      'db.url' => 'https://expasy.org/sprot/',
+    ],
+    2 => [
+      'db.name' => 'UniProtKB/TrEMBL',
+      'db.description' => 'Unreviewed protein sequences associated with computationally generated annotation and large-scale functional characterization',
+      'db.urlprefix' => 'https://www.uniprot.org/uniprot/',
+      'db.url' => 'https://www.expasy.org/resources/uniprotkb',
+    ],
+  ];
+  $dbxref_buddy = $buddy_service->createInstance('chado_dbxref_buddy', []);
+  foreach ($db_records as $index => $db_record) {
+    $upsert_record = $dbxref_buddy->upsertDb($db_record, []);
+    $db_records[$index]['db_id'] = $upsert_record->getValue('db.db_id');
+  }
+
+  // Install the default parsers.
+  $parsers = [
+    0 => [
+      'db_id' => $db_records[0]['db_id'],
+      'displayname' => 'NCBI GenBank',
+      'regex_hit_id' => '',
+      'regex_hit_def' => '',
+      'regex_hit_accession' => '',
+      'genbank_style' => 1,
+      'regex_hit_organism' => '',
+    ],
+    1 => [
+      'db_id' => $db_records[1]['db_id'],
+      'displayname' => 'ExPASy Swissprot',
+      'regex_hit_id' => '/^sp\|.*?\|(.*?)\s.*?$/',
+      'regex_hit_def' => '/^sp\|.*?\|.*?\s(.*)$/',
+      'regex_hit_accession' => '/sp\|(.*?)\|.*?\s.*?$/',
+      'genbank_style' => 0,
+      'regex_hit_organism' => '/^.*?OS=(.*?)\s\w\w=.*$/',
+    ],
+    2 => [
+      'db_id' => $db_records[2]['db_id'],
+      'displayname' => 'ExPASy TrEMBL',
+      'regex_hit_id' => '/^.*?\|(.*?)\s.*?$/',
+      'regex_hit_def' => '/^.*?\|.*?\s(.*)$/',
+      'regex_hit_accession' => '/^(.*?)\|.*?\s.*?$/',
+      'genbank_style' => 0,
+      'regex_hit_organism' => '/^.*?OS=(.*?)\s\w\w=.*$/',
+    ],
+  ];
+  foreach ($parsers as $parser) {
+    $query = $drupal_connection->insert('tripal_analysis_blast')
+      ->fields($parser)
+      ->execute();
+  };
+  tripal_analysis_blast_show_message('Added three default databases and parsers');
 }
 
 /**
