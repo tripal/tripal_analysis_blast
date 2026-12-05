@@ -44,12 +44,20 @@ to the external database.
 
 ### Configuring Existing Databases
 
+Once a database record has been added to Chado, you can configure parameters to control
+how linkouts are generated to this external database. Navigate to
+
 **Tripal → Extensions → Tripal Analysis Blast → Tripal Analysis Blast: Configuration**
 
-!!! warning "Under Development"
+To configure the database, select it from the drop-down. Databases that
+have already been configured will be shown first in the listing.
 
-    This documentation is still being developed as this module is being upgraded.
+![Drop down menu on configuration form](configuration-1.png)
 
+For example, select **UniProtKB/SwissProt [configured]** and you will see the
+default settings that are installed by this module.
+
+![Configuration example for SwissProt database](configuration-2.png)
 
 ## Display Configuration
 

@@ -186,7 +186,7 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
 
       $form['databases']['database_settings']['gb_style_parser'] = [
         '#type' => 'checkbox',
-        '#title' => $this->t('Use Genbank style parser'),
+        '#title' => $this->t('Use GenBank style parser'),
         '#description' => $this->t('This will override all regular expression settings for the selected database.'),
         '#default_value' => $gb_style_parser,
         '#ajax' => [
@@ -208,25 +208,28 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
       $form['databases']['database_settings']['database_genbank_style']['hit_id'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Regular expression for Hit Name'),
-        '#description' => $this->t('A regular expression that will extract the name of the hit sequence from the BLAST results.'),
+        '#description' => $this->t('A regular expression that will extract the name of the hit sequence from the BLAST results. If not specified, then %regex will be used.',
+        ['%regex' => '/^(.*?)\s.*$/']),
         '#default_value' => $hit_id,
       ];
 
       $form['databases']['database_settings']['database_genbank_style']['hit_def'] = [
         '#type' => 'textfield',
-        '#title' => $this->t('Regular expression for Hit Description'),
+        '#title' => $this->t('Regular expression for Hit Description. If not specified, then %regex will be used.',
+        ['%regex' => '/^.*?\s(.*)$/']),
         '#default_value' => $hit_def,
       ];
 
       $form['databases']['database_settings']['database_genbank_style']['hit_accession'] = [
         '#type' => 'textfield',
-        '#title' => $this->t('Regular expression for Hit Accession'),
+        '#title' => $this->t('Regular expression for Hit Accession. If not specified, then %regex will be used.',
+        ['%regex' => '/^(.*?)\s.*$/']),
         '#default_value' => $hit_accession,
       ];
 
       $form['databases']['database_settings']['database_genbank_style']['hit_organism_re'] = [
         '#type' => 'textfield',
-        '#title' => $this->t('Regular expression for Organism. For Genbank style parser this is %gbstyle',
+        '#title' => $this->t('Regular expression for Organism. There is no default. For GenBank style parser this is %gbstyle',
           ['%gbstyle' => '/^.*\[(.*?)\].*$/']),
         '#default_value' => $hit_organism_re,
       ];
