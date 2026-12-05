@@ -49,7 +49,7 @@ select "Organism", and enter the appropriate information and save.
 
 Now you can create an analysis describing how you generated the query sequences. Navigate to
 **Tripal → Tripal Content → + Add Tripal Content**
-and select "Analyis". Enter appropriate information and save.
+and select "Analysis". Enter appropriate information and save.
 
 After that is created, you can import your FASTA file using the FASTA importer. Navigate to
 **Tripal → Data Loaders → Chado FASTA File Loader**

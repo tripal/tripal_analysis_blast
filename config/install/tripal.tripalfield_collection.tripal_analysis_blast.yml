@@ -94,7 +94,7 @@ fields:
     content_type: 'blast_analysis'
     label: 'Description'
     type: 'chado_text_type_default'
-    description: 'Fully describe the analysis beyond what can be captured by the other fields. It is good to include information about why you did the analysis and what it''s results are, as well as, information needed to help it be reproducable and to help others reuse any associated data.'
+    description: 'Fully describe the analysis beyond what can be captured by the other fields. It is good to include information about why you did the analysis and what its results are, as well as, information needed to help it be reproducable and to help others reuse any associated data.'
     cardinality: 1
     required: false
     storage_settings:
