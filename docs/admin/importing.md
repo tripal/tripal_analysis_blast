@@ -49,18 +49,19 @@ select "Organism", and enter the appropriate information and save.
 
 Now you can create an analysis describing how you generated the query sequences. Navigate to
 **Tripal → Tripal Content → + Add Tripal Content**
-and select "Analysis". Enter appropriate information and save.
+and select "Analyis". Enter appropriate information and save.
 
 After that is created, you can import your FASTA file using the FASTA importer. Navigate to
 **Tripal → Data Loaders → Chado FASTA File Loader**
 and specify the Analysis and Organism.
 Sequence type depends on what you have in your FASTA file.
-If you have protein sequences, you might select "polypeptide (SO:0000104)".
-If you have mRNA sequences, you might select "mRNA (SO:0000234)".
+ - If you have protein sequences, you might select "polypeptide (SO:0000104)".
+ - If you have mRNA sequences, you might select "mRNA (SO:0000234)".
+ - If you have gene sequences including introns, you might select "gene (SO:0000704)".
+ - If you have genomic sequences, you might select "DNA (SO:0000352)".
 
 !!! note
-    Polypeptide is not a default Tripal content type. If you want to create protein
-    pages, you will need to create a custom content type for them.
+    This module adds a Polypeptide content type when it is installed.
 
 Adding a reference to a BLAST Database to your site
 ---------------------------------------------------
@@ -119,7 +120,7 @@ We need a way to describe to a site user how the BLAST analysis was performed,
 what query sequence set was used, and what database was it compared to.
 We do so using the "Analysis" content type.
 Navigate to **Tripal → Content → + Add Tripal Content**
-then select **Analysis**. An example:
+then select **BLAST Results**. An example:
 
   | Field Name | Value | Notes |
   |------------|-------|-------|
@@ -172,4 +173,5 @@ specifying a remote URL, or a file path that is local to the server.
 
 !!! note
     Despite its name, "uniquename" may be duplicated for features from different organisms,
-    or for features of different types.
+    or for features of different types. For example, gene and mRNA records could have the
+    same unique name.

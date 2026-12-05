@@ -18,13 +18,14 @@ Follow the following steps to easily add the Blast Results field to new content 
 
 2. Click on **Tripal Analysis Blast: Field Installation**
 
-3. And click the **Install Fields** button.
+3. Click the **Install Fields** button. here is an example of what you might see:
+   ![Screen appearance after fields were installed](config_fields_installed.png)
 
 ## Database Configuration
 
 ### Adding a New Database
 
-A database is just a reference to an internal or external web site.
+A chado database record is just a reference to an internal or external web site.
 It consists of the database name, an optional description, and optional URL information.
 
 To view or add databases, navigate to
@@ -37,9 +38,9 @@ The important field to include is the **Database URL Prefix**.
 This is what will allow you to make blast hits on your pages clickable and link directly
 to the external database.
 
-For example, fields for the NCBI nr database would be:
-
-
+!!! note
+    When this module is installed, records are created for several important databases:
+    NCBI GenBank, UniProtKB/Swiss-Prot, and UniProtKB/TrEMBL.
 
 ### Configuring Existing Databases
 
