@@ -37,15 +37,15 @@ We will go through all the steps of adding blast results to a Tripal site.
        | Program Version | Phytozome v9 |
        | Data Source Name | Phytozome |
 
+    {: start="4"}
     4. Click on **Save**
 8. We will load the mRNA FASTA file from the [Tripal tutorial](https://tripaldoc.readthedocs.io/en/latest/site_building/example_genomic/genomes_and_genes.html):
-    [Citrus_sinensis-orange1.1g015632m.g.fasta](Citrus_sinensis-orange1.1g015632m.g.fasta)
-    1. Download this file to your computer
+    1. Download this file [Citrus_sinensis-orange1.1g015632m.g.fasta](Citrus_sinensis-orange1.1g015632m.g.fasta) to your computer
     2. Navigate to  **Tripal → Data Loaders → Chado FASTA File Loader**
     3. Click **Browse** and select the location where you saved this file
     4. Click the **Upload File** button
-    5. For **Analysis**, select the analysis **Whole Genome Assembly and Annotation of Citrus sinensis (JGI)**
-    6. For **Organism**, select the organism **Citrus sinensis**
+    5. For **Analysis**, select **Whole Genome Assembly and Annotation of Citrus sinensis (JGI)**
+    6. For **Organism**, select **Citrus sinensis**
     7. For **Sequence Type**, type in **mRNA**. The autocomplete will provide the option **mRNA (SO:0000234)**. Click on that
     8. The remainder is left at defaults. Click the **Import FASTA file** button
     9. Run the job using the command provided, e.g. `drush trp-run-jobs --job_id=4 --username=drupaladmin --root=/var/www/drupal/web`
@@ -57,7 +57,9 @@ We will go through all the steps of adding blast results to a Tripal site.
     2026-12-06 12:15:46: Job ID 4.
     2026-12-06 12:15:46: Calling: tripal_run_importer(6)
     Running 'Chado FASTA File Loader' importer
-    NOTE: Loading of this file is performed using a database transaction. If it fails or is terminated prematurely then all insertions and updates are rolled back and will not be found in the database
+    NOTE: Loading of this file is performed using a database transaction. If it fails
+    or is terminated prematurely then all insertions and updates are rolled back and
+    will not be found in the database
     Step 1: Finding sequences...
     Step 2: Importing sequences...
     Found 9 sequence(s).
@@ -65,6 +67,7 @@ We will go through all the steps of adding blast results to a Tripal site.
     Percent complete: 100.00 %. Memory: 38,946,312 bytes.
     Done.
     ```
+
 9. Create the SwissProt blast database
     1. Create an appropriate directory on your computer and change to that directory
     2. Download SwissProt:
@@ -85,6 +88,7 @@ We will go through all the steps of adding blast results to a Tripal site.
        | Program Version | 2.17.0+ |
        | Data Source Name | Phytozome |
 
+    {: start="4"}
     4. Click on **Save**
 12. Import the xml file
     1. If necessary, move the xml file to a location you can access for uploading 
