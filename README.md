@@ -17,7 +17,6 @@ Installation and usage instructions for this module.
 
 1. [**Documentation for Tripal v4**](https://tripal.github.io/tripal_analysis_blast).
 2. [Legacy documentation for Tripal v3](https://tripal.readthedocs.io/en/latest/user_guide/example_genomics/func_annots.html).
-3. [Legacy documentation for Tripal v2](http://tripal.info/node/106).
 
 # Automated Testing
 
