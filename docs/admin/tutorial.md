@@ -30,14 +30,15 @@ We will go through all the steps of adding blast results to a Tripal site.
     2. Click on **Genome Assembly** (you could also select **Genome Annotation** or a plain **Analysis** if appropriate)
     3. Enter these fields
 
-    | Field | Value |
-    |-------|-------|
-    | Name  | Whole Genome Assembly and Annotation of Citrus sinensis (JGI) |
-    | Program, Pipeline, Workflow or Method Name | Assembly and Annotation Performed by JGI |
-    | Program Version | Phytozome v9 |
-    | Data Source Name | Phytozome |
+        | Field | Value |
+        |-------|-------|
+        | Name  | Whole Genome Assembly and Annotation of Citrus sinensis (JGI) |
+        | Program, Pipeline, Workflow or Method Name | Assembly and Annotation Performed by JGI |
+        | Program Version | Phytozome v9 |
+        | Data Source Name | Phytozome |
 
     4. Click on **Save**
+
 8. We will load the mRNA FASTA file from the [Tripal tutorial](https://tripaldoc.readthedocs.io/en/latest/site_building/example_genomic/genomes_and_genes.html):
     1. Download this file [Citrus_sinensis-orange1.1g015632m.g.fasta](Citrus_sinensis-orange1.1g015632m.g.fasta) to your computer
     2. Navigate to  **Tripal → Data Loaders → Chado FASTA File Loader**
@@ -81,14 +82,15 @@ We will go through all the steps of adding blast results to a Tripal site.
     2. Select **BLAST Results**
     3. Enter these fields
 
-    | Field | Value |
-    |-------|-------|
-    | Name  | BLAST search of Citrus sinensis mRNA predictions to UniProtKB/Swiss-Prot release 2026_04 |
-    | Program, Pipeline, Workflow or Method Name | NCBI blastx+ |
-    | Program Version | 2.17.0+ |
-    | Data Source Name | Phytozome |
+        | Field | Value |
+        |-------|-------|
+        | Name  | BLAST search of Citrus sinensis mRNA predictions to UniProtKB/Swiss-Prot release 2026_04 |
+        | Program, Pipeline, Workflow or Method Name | NCBI blastx+ |
+        | Program Version | 2.17.0+ |
+        | Data Source Name | Phytozome |
 
     4. Click on **Save**
+
 12. Import the xml file
     1. If necessary, move the xml file to a location you can access for uploading 
     2. Navigate to  **Tripal → Data Loaders → Chado FASTA File Loader**

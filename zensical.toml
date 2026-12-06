@@ -26,6 +26,3 @@ favicon = "images/TripalLogo_only.png"
 features = [
   "navigation.expand",
 ]
-
-[project.markdown_extensions]
-pymdownx.superfences = {}
