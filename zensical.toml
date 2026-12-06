@@ -11,16 +11,18 @@ nav = [
 #    "install/docker-demo.md",
 #  ] },
   { "Site Administration" = [
+    "admin/tutorial.md",
     "admin/importing.md",
     "admin/config.md",
   ] },
-#  { "Guiding your Users" = [
-#    "users/submit-blast.md",
-#    "users/previous-requests.md",
-#    "users/result-page.md",
-#  ] },
+  { "Guiding your Users" = [
+    "users/users.md",
+  ] },
 ]
 
 [project.theme]
 logo = "images/TripalLogo_only.png"
 favicon = "images/TripalLogo_only.png"
+features = [
+  "navigation.expand",
+]
