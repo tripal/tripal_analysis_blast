@@ -11,9 +11,9 @@ nav = [
 #    "install/docker-demo.md",
 #  ] },
   { "Site Administration" = [
-    "admin/tutorial.md",
     "admin/importing.md",
     "admin/config.md",
+    "admin/tutorial.md",
   ] },
   { "Guiding your Users" = [
     "users/users.md",
