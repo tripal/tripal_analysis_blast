@@ -13,7 +13,7 @@ content_types:
     help_text: 'Results of a sequence database search using some variant of BLAST. This includes score data, alignment data, and summary table.'
     category: 'Genomic'
     id: 'blast_analysis'
-    title_format: '[analysis_name]'
+    title_format: '[blast_analysis_name]'
     url_format: 'blast_analysis/[TripalEntity__entity_id]'
     settings:
       chado_base_table: 'analysis'
