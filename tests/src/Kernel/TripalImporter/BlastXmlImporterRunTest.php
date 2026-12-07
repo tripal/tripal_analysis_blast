@@ -163,7 +163,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
       'tripal_custom_tables',
     ]);
 
-    // Install module tables.
+    // Install module tables in the public schema.
     $this->installSchema('tripal_analysis_blast', [
       'tripal_analysis_blast',
     ]);

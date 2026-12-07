@@ -56,8 +56,10 @@ class TripalAnalysisBlastRebuildService {
    *   No return value.
    */
   public function createCustomChadoTables(?string $chado_schema_name = NULL): void {
+print "\nCP1 createCustomChadoTables()\n";
     if (!$chado_schema_name) {
       $chado_schema_name = $this->chado_connection->getSchemaName();
+print "CP2 schema $chado_schema_name\n";
     }
 
     $config = __DIR__ . '/../../config/other/tripal_analysis_blast.custom_tables.yml';
@@ -65,6 +67,7 @@ class TripalAnalysisBlastRebuildService {
     foreach ($table_schemas as $table_name => $table_schema) {
       if (!$this->chado_connection->schema()->tableExists($table_name)) {
         // Table does not exist, so create it.
+print "CP3 create table $table_name\n";
         $customTable = new ChadoCustomTable($table_name, $chado_schema_name);
         $force = FALSE;
         $customTable->setTableSchema($table_schema, $force);
