@@ -177,11 +177,12 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
         '#disabled' => TRUE,
       ];
 
+      // Form element 'displayname' gets passed to a job as run_args[]
       $form['databases']['database_settings']['displayname'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Title for the blast analysis'),
         '#default_value' => $displayname,
-        '#required' => TRUE,
+        '#required' => FALSE,
       ];
 
       $form['databases']['database_settings']['gb_style_parser'] = [
@@ -190,7 +191,7 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
         '#description' => $this->t('This will override all regular expression settings for the selected database.'),
         '#default_value' => $gb_style_parser,
         '#ajax' => [
-          'callback' => '::genbankStyleChangedCallback',
+          'callback' => '::genBankStyleChangedCallback',
           'wrapper' => 'tripal-analysis-blast-configuration-genbank-style',
           'event' => 'change',
         ],
@@ -259,9 +260,9 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
   }
 
   /**
-   * Ajax callback for genbank style checkbox.
+   * Ajax callback for GenBank style checkbox.
    */
-  public function genbankStyleChangedCallback(array &$form, FormStateInterface $form_state) {
+  public function genBankStyleChangedCallback(array &$form, FormStateInterface $form_state) {
     $form_state->setRebuild(TRUE);
     return $form['databases']['database_settings']['database_genbank_style'];
   }

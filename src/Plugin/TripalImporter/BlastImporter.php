@@ -221,7 +221,7 @@ class BlastImporter extends ChadoImporterBase {
       '#description' => $this->t('Choose the analysis to which the uploaded data will be associated. This will be the analysis that describes how the BLAST search was performed.'),
       '#required' => FALSE,
       '#options' => $this->getAnalyses(FALSE),
-      '#empty_option' => '- Select -',
+      '#empty_option' => $this->t('- Select -'),
     ];
 
     $form['blastfile_ext'] = [
@@ -323,13 +323,13 @@ class BlastImporter extends ChadoImporterBase {
         To ensure the parser is able to properly extract this information,
         please set the proper regular expression values on the @settings_page.
         Databases from NCBI have a built-in parser. On the Blast Settings page,
-        simply click the box "Use Genebank style parser"',
+        simply click the box "Use GenBank style parser"',
         [
           '@add_database' => $add_db_page,
           '@settings_page' => $settings_page,
         ]),
       '#options' => $dbs,
-      '#empty_option' => '- Select -',
+      '#empty_option' => $this->t('- Select -'),
       '#default_value' => $blastdb_id ?: '',
       '#required' => FALSE,
     ];
@@ -366,13 +366,13 @@ class BlastImporter extends ChadoImporterBase {
       ];
 
       $form['unloader']['existing_analysis_id'] = [
-        '#title' => $this->t('Analysis'),
+        '#title' => $this->t('Existing BLAST Search Analysis'),
         '#type' => 'select',
         '#description' => $this->t('Choose the analysis which has BLAST results that you want to delete.'),
         // Required but only for the deletion submit, will validate separately.
         '#required' => FALSE,
         '#options' => $existing_analyses,
-        '#empty_option' => '- Select -',
+        '#empty_option' => $this->t('- Select -'),
       ];
 
       $form['unloader']['submit'] = [
@@ -1698,6 +1698,10 @@ class BlastImporter extends ChadoImporterBase {
   /**
    * Removes all blast results associated with a particular analysis.
    *
+   * This involves removing items in the blast_hit_data and
+   * analysisfeatureprop tables. This latter table is linked through
+   * the analysisfeature table.
+   *
    * @param int $analysis_id
    *   Will remove blast records associated with this analysis.
    *
@@ -1705,7 +1709,6 @@ class BlastImporter extends ChadoImporterBase {
    *   No return value.
    */
   protected function processUnload(int $analysis_id): void {
-    $analysis_id = $arguments['existing_analysis_id'] ?? NULL;
     if (!$analysis_id) {
       throw new \Exception('No analysis passed to processUnload()');
     }
@@ -1714,9 +1717,14 @@ class BlastImporter extends ChadoImporterBase {
     $existing_count = $count_query->countQuery()->execute()->fetchField();
     if ($existing_count) {
       $this->logger->notice('T_blastXML_unload: Removing ' . $existing_count . ' blast results');
-      $delete_query = $this->connection->delete('1:blast_hit_data');
-      $delete_query->condition('analysis_id', $analysis_id, '=');
-      $delete_query->execute();
+      $delete_query_1 = $this->connection->delete('1:blast_hit_data');
+      $delete_query_1->condition('analysis_id', $analysis_id, '=');
+      $delete_query_1->execute();
+      // Because of delete cascade this will also delete the
+      // analysisfeatureprop records.
+      $delete_query_2 = $this->connection->delete('1:analysisfeature');
+      $delete_query_2->condition('analysis_id', $analysis_id, '=');
+      $delete_query_2->execute();
     }
     else {
       $this->logger->notice('T_blastXML_unload: No blast records available to remove');
