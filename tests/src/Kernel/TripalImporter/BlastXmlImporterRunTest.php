@@ -310,7 +310,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $query = $this->chado_connection->select('1:blast_hit_data');
     $count = $query->countQuery()->execute()->fetchField();
     $this->assertEquals(25, $count, 'Did not store the expected number of blast hits in chado');
-    $query = $this->drupal_connection->select('analysisfeatureprop');
+    $query = $this->chado_connection->select('1:analysisfeatureprop');
     $count = $query->countQuery()->execute()->fetchField();
     $this->assertEquals(5, $count, 'Did not store the expected number of blast hit xml records in chado');
 
@@ -333,7 +333,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $query = $this->chado_connection->select('1:blast_hit_data');
     $count = $query->countQuery()->execute()->fetchField();
     $this->assertEquals(0, $count, 'Did not remove blast hits from chado');
-    $query = $this->drupal_connection->select('analysisfeatureprop');
+    $query = $this->chado_connection->select('1:analysisfeatureprop');
     $count = $query->countQuery()->execute()->fetchField();
     $this->assertEquals(0, $count, 'Did not remove the blast hit xml records from chado');
 
