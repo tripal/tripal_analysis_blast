@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\tripal_analysis_blast\Kernel\TripalImporter;
 
+use Drupal\Core\Database\Connection;
 use Drupal\Tests\tripal_chado\Kernel\ChadoTestKernelBase;
 use Drupal\Tests\tripal_analysis_blast\Traits\TripalCultivateImporterTestTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
@@ -56,6 +57,13 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
    * @var string
    */
   protected string $logger_output = '';
+
+  /**
+   * The drupal database connection.
+   *
+   * @var Drupal\Core\Database\Connection
+   */
+  protected Connection $drupal_connection;
 
   /**
    * A Database query interface for querying Chado using Tripal DBX.
@@ -128,6 +136,9 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
 
     // Ensure we see all logging in tests.
     \Drupal::state()->set('is_a_test_environment', TRUE);
+
+    // Open connection to the Drupal database.
+    $this->drupal_connection = \Drupal::database();
 
     // Open connection to Chado.
     $this->chado_connection = $this->getTestSchema(ChadoTestKernelBase::PREPARE_TEST_CHADO);
@@ -296,7 +307,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $this->assertStringContainsString('Stored 25 individual blast hits.', $this->logger_output, 'Did not see expected logger message');
 
     // Verify records are stored in chado.
-    $query = $this->chado_connection->select('1:blast_hit_data');
+    $query = $this->drupal_connection->select('blast_hit_data');
     $count = $query->countQuery()->execute()->fetchField();
     $this->assertEquals(25, $count, 'Did not store the expected number of blast hits in chado');
     $query = $this->chado_connection->select('1:analysisfeatureprop');
@@ -319,7 +330,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $this->assertStringContainsString('Removing 25 blast results', $this->logger_output, 'Did not see expected logger message');
 
     // Verfiy records were removed.
-    $query = $this->chado_connection->select('1:blast_hit_data');
+    $query = $this->drupal_connection->select('blast_hit_data');
     $count = $query->countQuery()->execute()->fetchField();
     $this->assertEquals(0, $count, 'Did not remove blast hits from chado');
     $query = $this->chado_connection->select('1:analysisfeatureprop');
