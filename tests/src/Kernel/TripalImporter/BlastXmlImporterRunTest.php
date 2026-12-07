@@ -279,6 +279,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
       'query_re' => '',
       'query_type' => '',
       'query_uniquename' => 0,
+      'triggering_element' => 'op',
     ];
     $file_details = ['fid' => $file->id()];
 
@@ -293,6 +294,38 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $this->assertStringContainsString('Processed 1 XML file.', $this->logger_output, 'Did not see expected logger message');
     $this->assertStringContainsString('The file contained 5 query sequences.', $this->logger_output, 'Did not see expected logger message');
     $this->assertStringContainsString('Stored 25 individual blast hits.', $this->logger_output, 'Did not see expected logger message');
+
+    // Verify records are stored in chado.
+    $query = $this->chado_connection->select('1:blast_hit_data');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(25, $count, 'Did not store the expected number of blast hits in chado');
+    $query = $this->chado_connection->select('1:analysisfeatureprop');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(5, $count, 'Did not store the expected number of blast hit xml records in chado');
+
+    // Verify that we can unload the data from chado.
+    $this->logger_output = '';
+    $run_args = [
+      'existing_analysis_id' => $this->analysis_id,
+      'triggering_element' => 'unload',
+    ];
+
+    $this->importer->createImportJob($run_args, $file_details);
+    $this->importer->prepareFiles();
+    $this->importer->run();
+    $this->importer->postRun();
+
+    // Verify logger messages.
+    $this->assertStringContainsString('Removing 25 blast results', $this->logger_output, 'Did not see expected logger message');
+
+    // Verfiy records were removed.
+    $query = $this->chado_connection->select('1:blast_hit_data');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(0, $count, 'Did not remove blast hits from chado');
+    $query = $this->chado_connection->select('1:analysisfeatureprop');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(0, $count, 'Did not remove the blast hit xml records from chado');
+
   }
 
   /**
@@ -319,6 +352,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
       'query_re' => '',
       'query_type' => '',
       'query_uniquename' => 0,
+      'triggering_element' => 'op',
     ];
     $file_details = ['fid' => $file->id()];
 
@@ -333,6 +367,14 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $this->assertStringContainsString('Processed 1 XML file.', $this->logger_output, 'Did not see expected logger message');
     $this->assertStringContainsString('The file contained 5 query sequences.', $this->logger_output, 'Did not see expected logger message');
     $this->assertStringContainsString('Stored 25 individual blast hits.', $this->logger_output, 'Did not see expected logger message');
+
+    // Verify records are stored in chado.
+    $query = $this->chado_connection->select('1:blast_hit_data');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(25, $count, 'Did not store the expected number of blast hits in chado');
+    $query = $this->chado_connection->select('1:analysisfeatureprop');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(5, $count, 'Did not store the expected number of blast hit xml records in chado');
   }
 
   /**
@@ -352,6 +394,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
       'query_re' => '',
       'query_type' => '',
       'query_uniquename' => 0,
+      'triggering_element' => 'op',
     ];
     $file_details = ['file_local' => $this->module_path . '/tests/fixtures'];
 
@@ -366,6 +409,14 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $this->assertStringContainsString('Processed 2 XML files.', $this->logger_output, 'Did not see expected logger message');
     $this->assertStringContainsString('The files contained 10 query sequences.', $this->logger_output, 'Did not see expected logger message');
     $this->assertStringContainsString('Stored 20 individual blast hits.', $this->logger_output, 'Did not see expected logger message');
+
+    // Verify records are stored in chado.
+    $query = $this->chado_connection->select('1:blast_hit_data');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(10, $count, 'Did not store the expected number of blast hits in chado');
+    $query = $this->chado_connection->select('1:analysisfeatureprop');
+    $count = $query->countQuery()->execute()->fetchField();
+    $this->assertEquals(5, $count, 'Did not store the expected number of blast hit xml records in chado');
   }
 
   /**
