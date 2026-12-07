@@ -34,13 +34,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
   ],
   upload_description: new TranslatableMarkup('Please provide the XML file.'),
   upload_title: new TranslatableMarkup('XML FILE'),
-  use_analysis: TRUE,
-  require_analysis: TRUE,
+  use_analysis: FALSE,
+  require_analysis: FALSE,
   button_text: new TranslatableMarkup('Import Blast XML file'),
   file_upload: TRUE,
   file_local: TRUE,
   file_remote: TRUE,
-  file_required: TRUE,
+  file_required: FALSE,
   publish: [
     'bundle' => [],
   ],
@@ -215,6 +215,15 @@ class BlastImporter extends ChadoImporterBase {
 
     $form['blastdb_id'] = $this->getDbSelectElement($blastdb_id);
 
+    $form['analysis_id'] = [
+      '#title' => $this->t('Blast Search Analysis'),
+      '#type' => 'select',
+      '#description' => $this->t('Choose the analysis to which the uploaded data will be associated. This will be the analysis that describes how the BLAST search was performed.'),
+      '#required' => FALSE,
+      '#options' => $this->getAnalyses(FALSE),
+      '#empty_option' => '- Select -',
+    ];
+
     $form['blastfile_ext'] = [
       '#title' => $this->t('Blast XML file extension'),
       '#type' => 'textfield',
@@ -275,6 +284,9 @@ class BlastImporter extends ChadoImporterBase {
       '#default_value' => 0,
     ];
 
+    // Form elements for the uninstall or delete details element.
+    $this->getUnloaderElements($form);
+
     return $form;
   }
 
@@ -293,7 +305,6 @@ class BlastImporter extends ChadoImporterBase {
     $query->fields('D', ['db_id', 'name']);
     $query->addExpression('LOWER(name)', 'lower_name');
     $query->orderBy('lower_name');
-    $dbs = ['' => '- Select -'];
     $results = $query->execute();
     while ($db_obj = $results->fetchObject()) {
       $dbs[$db_obj->db_id] = $db_obj->name;
@@ -318,11 +329,90 @@ class BlastImporter extends ChadoImporterBase {
           '@settings_page' => $settings_page,
         ]),
       '#options' => $dbs,
+      '#empty_option' => '- Select -',
       '#default_value' => $blastdb_id ?: '',
-      '#required' => TRUE,
+      '#required' => FALSE,
     ];
     return $element;
 
+  }
+
+  /**
+   * Generates the deletion form elements.
+   *
+   * @param array &$form
+   *   The form render array to be modified.
+   *
+   * @return void
+   *   No return value, modifies &$form directly.
+   */
+  protected function getUnloaderElements(array &$form): void {
+
+    // Add the details element. Weight it to come after the advanced options
+    // which has a weight of 9.
+    $form['unloader'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Unloader'),
+      '#weight' => 10,
+    ];
+
+    // Add the appropriate form element(s).
+    $existing_analyses = $this->getAnalyses(TRUE);
+    if ($existing_analyses) {
+      $form['unloader']['description'] = [
+        '#markup' => '<p>'
+        . $this->t('This sub-form allows you to remove BLAST results that were previously imported. Be careful as this action cannot be undone.')
+        . '</p>',
+      ];
+
+      $form['unloader']['existing_analysis_id'] = [
+        '#title' => $this->t('Analysis'),
+        '#type' => 'select',
+        '#description' => $this->t('Choose the analysis which has BLAST results that you want to delete.'),
+        // Required but only for the deletion submit, will validate separately.
+        '#required' => FALSE,
+        '#options' => $existing_analyses,
+        '#empty_option' => '- Select -',
+      ];
+
+      $form['unloader']['submit'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Permanently Remove BLAST Results'),
+        '#name' => 'unload',
+      ];
+    }
+    else {
+      $form['unloader']['existing_analysis_id'] = [
+        '#markup' => '<p>'
+        . $this->t('No analyses currently have BLAST results.')
+        . '</p>',
+      ];
+    }
+  }
+
+  /**
+   * Generates a list of analyses and creates a form select element.
+   *
+   * @param bool $has_blast
+   *   If true, only list analyses that have blast results associated.
+   *
+   * @return array
+   *   A list of analyses suitable for a select form element.
+   */
+  protected function getAnalyses(bool $has_blast): array {
+    // Get the list of analyses which have blast results.
+    $query = $this->connection->select('1:analysis', 'A');
+    if ($has_blast) {
+      $query->join('1:blast_hit_data', 'B', '[A].analysis_id = [B].analysis_id');
+    }
+    $query->fields('A', ['analysis_id', 'name']);
+    $query->orderBy('A.name');
+    $analyses = [];
+    $results = $query->execute();
+    while ($analysis = $results->fetchObject()) {
+      $analyses[$analysis->analysis_id] = $analysis->name;
+    }
+    return $analyses;
   }
 
   /**
@@ -330,6 +420,34 @@ class BlastImporter extends ChadoImporterBase {
    */
   public function formValidate($form, &$form_state) {
     $values = $form_state->getValues();
+    $triggering_element = $form_state->getTriggeringElement()['#name'] ?? '';
+    // Fields that are required for import vs. deletion.
+    $required = [
+      'have_file' => [
+        'trigger' => 'op',
+        'message' => $this->t('A file is required'),
+      ],
+      'analysis_id' => [
+        'trigger' => 'op',
+        'message' => $this->t('An analysis is required'),
+      ],
+      'blastdb_id' => [
+        'trigger' => 'op',
+        'message' => $this->t('A database is required'),
+      ],
+      'existing_analysis_id' => [
+        'trigger' => 'unload',
+        'message' => $this->t('An existing analysis is required'),
+      ],
+    ];
+    $values['have_file'] = $values['file_upload'] || $values['file_local'] || $values['file_remote'];
+    foreach ($required as $field => $settings) {
+      if ($triggering_element == $settings['trigger']) {
+        if (!$values[$field]) {
+          $form_state->setErrorByName($field, $settings['message']);
+        }
+      }
+    }
 
     // Validate the file extension.
     if ($values['blastfile_ext'] && !preg_match('/^[A-Za-z]+$/', $values['blastfile_ext'])) {
@@ -361,6 +479,9 @@ class BlastImporter extends ChadoImporterBase {
    * {@inheritdoc}
    */
   public function formSubmit($form, &$form_state) {
+    $triggering_element = $form_state->getTriggeringElement()['#name'] ?? '';
+    $form_state->setValue('triggering_element', $triggering_element);
+
     // Extract the query cvterm_id from the string from the form
     // query_type field. This should never fail as it was validated.
     $query_type = $form_state->getValue('query_type');
@@ -378,31 +499,40 @@ class BlastImporter extends ChadoImporterBase {
     $arguments = $this->arguments['run_args'];
     self::$debug = $arguments['debug'] ?? FALSE;
     self::debugMsg('run() arguments', $arguments);
-    $analysis_id = (int) $arguments['analysis_id'];
-    $blastdb_id = (int) $arguments['blastdb_id'];
-    $blastfile = trim($this->arguments['files'][0]['file_path']);
-    $blastfile_ext = trim($arguments['blastfile_ext']);
-    $no_parsed = $arguments['no_parsed'];
-    $query_re = trim($arguments['query_re']);
-    $query_type_id = $arguments['query_type'];
-    $query_uniquename = $arguments['query_uniquename'];
-    // @todo search_keywords is treated as a boolean, not a list.
-    $search_keywords = 1;
-    $this->parseXMLFile(
-      $analysis_id,
-      $blastdb_id,
-      $blastfile,
-      $no_parsed,
-      $blastfile_ext,
-      $query_re,
-      $query_type_id,
-      $query_uniquename,
-      $search_keywords,
-    );
-    $file_suffix = $this->formatPlural($this->statistics['files'], '', 's');
-    $this->logger->notice('T_blastXML_summary: Processed ' . $this->statistics['files'] . ' XML file' . $file_suffix . '.');
-    $this->logger->notice('T_blastXML_summary: The file' . $file_suffix . ' contained ' . $this->statistics['iterations'] . ' query sequences.');
-    $this->logger->notice('T_blastXML_summary: Stored ' . $this->statistics['hits'] . ' individual blast hits.');
+
+    // Handle the unload function based on triggering element.
+    $triggering_element = $arguments['triggering_element'];
+    if ($triggering_element == 'unload') {
+      $existing_analysis_id = (int) $arguments['existing_analysis_id'] ?? 0;
+      $this->processUnload($existing_analysis_id);
+    }
+    else {
+      $analysis_id = (int) $arguments['analysis_id'];
+      $blastdb_id = (int) $arguments['blastdb_id'];
+      $blastfile = trim($this->arguments['files'][0]['file_path']);
+      $blastfile_ext = trim($arguments['blastfile_ext']);
+      $no_parsed = $arguments['no_parsed'];
+      $query_re = trim($arguments['query_re']);
+      $query_type_id = $arguments['query_type'];
+      $query_uniquename = $arguments['query_uniquename'];
+      // @todo search_keywords is treated as a boolean, not a list.
+      $search_keywords = 1;
+      $this->parseXMLFile(
+        $analysis_id,
+        $blastdb_id,
+        $blastfile,
+        $no_parsed,
+        $blastfile_ext,
+        $query_re,
+        $query_type_id,
+        $query_uniquename,
+        $search_keywords,
+      );
+      $file_suffix = $this->formatPlural($this->statistics['files'], '', 's');
+      $this->logger->notice('T_blastXML_summary: Processed ' . $this->statistics['files'] . ' XML file' . $file_suffix . '.');
+      $this->logger->notice('T_blastXML_summary: The file' . $file_suffix . ' contained ' . $this->statistics['iterations'] . ' query sequences.');
+      $this->logger->notice('T_blastXML_summary: Stored ' . $this->statistics['hits'] . ' individual blast hits.');
+    }
   }
 
   /**
@@ -418,7 +548,7 @@ class BlastImporter extends ChadoImporterBase {
    * @param int $blastdb_id
    *   The chado db_id of the database blasted against.
    * @param string $blastfile
-   *   The directory path containing a collection of blast XML files or a the
+   *   The directory path containing a collection of blast XML files or the
    *   path to a single XML file. If a directory is provided the function will
    *   iterate through all of the files with the extension provided by the
    *   $blast_ext argument and extract results.
@@ -656,7 +786,7 @@ class BlastImporter extends ChadoImporterBase {
                 // This should be the <Iteration> tag.
                 $success = $this->handleIteration($blastoutput, $analysis_object, $blastdb_object, $blastfile,
                   $no_parsed, $blastfile_ext, $query_re, $query_type_id, $query_uniquename,
-                  $search_keywords, $type_id, $search_keywords);
+                  $search_keywords, $type_id);
                 if (!$success) {
                   return FALSE;
                 }
@@ -742,10 +872,40 @@ class BlastImporter extends ChadoImporterBase {
   /**
    * Process one <Iteration> element.
    *
-   * @todo add docblock
+   * @param object $blastoutput
+   *   An XMLReader object holding blast output.
+   * @param object $analysis_object
+   *   A record from chado holding one analysis.
+   * @param object $blastdb_object
+   *   A record from chado holding one db.
+   * @param string $blastfile
+   *   A single blast XML file.
+   * @param string $no_parsed
+   *   The number of hits to keep.
+   * @param string $blastfile_ext
+   *   If the $blastfile argument is a directory path rather than a file then
+   *   this function will look for files with the extension provided.
+   * @param string $query_re
+   *   The regular expression that can uniquely identify the query name.
+   *   This parameter is required if the feature name is not the
+   *   first word in the blast query name.
+   * @param int|string $query_type_id
+   *   The feature type (e.g. 'gene', 'mRNA', 'contig') of the query. It must
+   *   be a valid Sequence Ontology term. Empty string if not supplied.
+   * @param int $query_uniquename
+   *   If 1, match to the feature uniquename. If 0, match to the feature name.
+   * @param string $search_keywords
+   *   The list of fields to extract from the blast results and store as
+   *   a separate entry in the analysisfeatureprop table. The list should be
+   *   a single string with elements separated with a bar '|'. The valid values
+   *   include: 'blast_match_name', 'blast_match_description',
+   *   'blast_match_organism', 'blast_match_accession', 'blast_database',
+   *   'blast_evalue', 'blast_score'.
+   * @param int $type_id
+   *   The cvterm_id for analysis_blast_output_iteration_hits.
    *
    * @return bool
-   *   TRUE for success, FALSE if error.
+   *   TRUE for success or FALSE for error.
    */
   protected function handleIteration(
     object $blastoutput,
@@ -1286,10 +1446,9 @@ class BlastImporter extends ChadoImporterBase {
 
                   case 'Hit_accession':
                     // If parsing "name, acc, desc" from three tags (3/3)
-                    // @todo isn't this always valid?
-                    // if ($is_genbank) {
-                    $accession = $hit_element_value;
-                    // }
+                    if ($is_genbank) {
+                      $accession = $hit_element_value;
+                    }
                     break;
 
                   case 'Hit_hsps':
@@ -1533,6 +1692,34 @@ class BlastImporter extends ChadoImporterBase {
       // Static function so no service injection.
       $logger = \Drupal::service('tripal.logger');
       $logger->info('T_blastXML_debug: ' . $message . $output);
+    }
+  }
+
+  /**
+   * Removes all blast results associated with a particular analysis.
+   *
+   * @param int $analysis_id
+   *   Will remove blast records associated with this analysis.
+   *
+   * @return void
+   *   No return value.
+   */
+  protected function processUnload(int $analysis_id): void {
+    $analysis_id = $arguments['existing_analysis_id'] ?? NULL;
+    if (!$analysis_id) {
+      throw new \Exception('No analysis passed to processUnload()');
+    }
+    $count_query = $this->connection->select('1:blast_hit_data', 'B');
+    $count_query->condition('B.analysis_id', $analysis_id, '=');
+    $existing_count = $count_query->countQuery()->execute()->fetchField();
+    if ($existing_count) {
+      $this->logger->notice('T_blastXML_unload: Removing ' . $existing_count . ' blast results');
+      $delete_query = $this->connection->delete('1:blast_hit_data');
+      $delete_query->condition('analysis_id', $analysis_id, '=');
+      $delete_query->execute();
+    }
+    else {
+      $this->logger->notice('T_blastXML_unload: No blast records available to remove');
     }
   }
 
