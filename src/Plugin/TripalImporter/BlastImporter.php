@@ -3,6 +3,7 @@
 namespace Drupal\tripal_analysis_blast\Plugin\TripalImporter;
 
 use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Messenger\Messenger;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
@@ -34,13 +35,13 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
   ],
   upload_description: new TranslatableMarkup('Please provide the XML file.'),
   upload_title: new TranslatableMarkup('XML FILE'),
-  use_analysis: FALSE,
-  require_analysis: FALSE,
+  use_analysis: TRUE,
+  require_analysis: TRUE,
   button_text: new TranslatableMarkup('Import Blast XML file'),
   file_upload: TRUE,
   file_local: TRUE,
   file_remote: TRUE,
-  file_required: FALSE,
+  file_required: TRUE,
   publish: [
     'bundle' => [],
   ],
@@ -222,6 +223,7 @@ class BlastImporter extends ChadoImporterBase {
       '#required' => FALSE,
       '#options' => $this->getAnalyses(FALSE),
       '#empty_option' => $this->t('- Select -'),
+      '#required' => TRUE,
     ];
 
     $form['blastfile_ext'] = [
@@ -331,7 +333,7 @@ class BlastImporter extends ChadoImporterBase {
       '#options' => $dbs,
       '#empty_option' => $this->t('- Select -'),
       '#default_value' => $blastdb_id ?: '',
-      '#required' => FALSE,
+      '#required' => TRUE,
     ];
     return $element;
 
@@ -379,6 +381,16 @@ class BlastImporter extends ChadoImporterBase {
         '#type' => 'submit',
         '#value' => $this->t('Permanently Remove BLAST Results'),
         '#name' => 'unload',
+        // The required fields in the main form can be empty.
+        '#limit_validation_errors' => [
+          ['existing_analysis_id'],
+        ],
+        '#validate' => [
+          [$this, 'formValidateUnload'],
+        ],
+        '#submit' => [
+          [$this, 'formSubmitUnload'],
+        ],
       ];
     }
     else {
@@ -420,34 +432,6 @@ class BlastImporter extends ChadoImporterBase {
    */
   public function formValidate($form, &$form_state) {
     $values = $form_state->getValues();
-    $triggering_element = $form_state->getTriggeringElement()['#name'] ?? '';
-    // Fields that are required for import vs. deletion.
-    $required = [
-      'have_file' => [
-        'trigger' => 'op',
-        'message' => $this->t('A file is required'),
-      ],
-      'analysis_id' => [
-        'trigger' => 'op',
-        'message' => $this->t('An analysis is required'),
-      ],
-      'blastdb_id' => [
-        'trigger' => 'op',
-        'message' => $this->t('A database is required'),
-      ],
-      'existing_analysis_id' => [
-        'trigger' => 'unload',
-        'message' => $this->t('An existing analysis is required'),
-      ],
-    ];
-    $values['have_file'] = $values['file_upload'] || $values['file_local'] || $values['file_remote'];
-    foreach ($required as $field => $settings) {
-      if ($triggering_element == $settings['trigger']) {
-        if (!$values[$field]) {
-          $form_state->setErrorByName($field, $settings['message']);
-        }
-      }
-    }
 
     // Validate the file extension.
     if ($values['blastfile_ext'] && !preg_match('/^[A-Za-z]+$/', $values['blastfile_ext'])) {
@@ -493,6 +477,69 @@ class BlastImporter extends ChadoImporterBase {
   }
 
   /**
+   * Form validation for the unload button.
+   *
+   * @param array &$form
+   *   The form array definition.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state object.
+   *
+   * @return void
+   *   No return value.
+   */
+  public function formValidateUnload(array &$form, FormStateInterface $form_state): void {
+    // Validates that an analysis was specified.
+    $values = $form_state->getValues();
+    if (!$values['existing_analysis_id']) {
+      $form_state->setErrorByName('existing_analysis_id', $this->t('An Existing BLAST Search Analysis is required'));
+    }
+  }
+
+  /**
+   * Submit handler for the unload button.
+   *
+   * This submit is not managed by the parent class, so here we need to create
+   * the tripal job ourselves.
+   *
+   * @param array $form
+   *   The form array definition.
+   * @param \Drupal\Core\Form\FormStateInterface &$form_state
+   *   The form state object.
+   *
+   * @return void
+   *   No return value.
+   */
+  public function formSubmitUnload(array $form, FormStateInterface &$form_state): void {
+    // We use the triggering element to signal to the run() function what to do.
+    $triggering_element = $form_state->getTriggeringElement()['#name'] ?? 'unload';
+    $form_state->setValue('triggering_element', $triggering_element);
+
+    $form_values = $form_state->getValues();
+    $user_input = $form_state->getUserInput();
+    $run_args = [
+      'triggering_element' => $triggering_element,
+      'existing_analysis_id' => $form_values['existing_analysis_id'],
+      'schema_name' => $user_input['schema_name'],
+    ];
+
+    // We need a placeholder for the file because the importer definition
+    // has file_required set as TRUE.
+    $file_details = ['file_local' => 'placeholder'];
+
+    // Create and submit the importer job.
+    $importer_manager = \Drupal::service('tripal.importer');
+    $importer = $importer_manager->createInstance($this->getPluginId());
+
+    try {
+      $importer->createImportJob($run_args, $file_details);
+      $importer->submitJob();
+    }
+    catch (\Exception $e) {
+      \Drupal::messenger()->addMessage('Cannot submit import: ' . $e->getMessage(), 'error');
+    }
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function run() {
@@ -500,13 +547,14 @@ class BlastImporter extends ChadoImporterBase {
     self::$debug = $arguments['debug'] ?? FALSE;
     self::debugMsg('run() arguments', $arguments);
 
-    // Handle the unload function based on triggering element.
     $triggering_element = $arguments['triggering_element'];
     if ($triggering_element == 'unload') {
+      // Handle unload.
       $existing_analysis_id = (int) $arguments['existing_analysis_id'] ?? 0;
-      $this->processUnload($existing_analysis_id);
+      $this->handleUnload($existing_analysis_id);
     }
     else {
+      // Handle import.
       $analysis_id = (int) $arguments['analysis_id'];
       $blastdb_id = (int) $arguments['blastdb_id'];
       $blastfile = trim($this->arguments['files'][0]['file_path']);
@@ -1706,11 +1754,11 @@ class BlastImporter extends ChadoImporterBase {
    *   Will remove blast records associated with this analysis.
    *
    * @return void
-   *   No return value.
+   *   No return value. Results returned as logger messages.
    */
-  protected function processUnload(int $analysis_id): void {
+  protected function handleUnload(int $analysis_id): void {
     if (!$analysis_id) {
-      throw new \Exception('No analysis passed to processUnload()');
+      throw new \Exception('No analysis_id passed to handleUnload()');
     }
     $count_query = $this->connection->select('1:blast_hit_data', 'B');
     $count_query->condition('B.analysis_id', $analysis_id, '=');
@@ -1720,8 +1768,8 @@ class BlastImporter extends ChadoImporterBase {
       $delete_query_1 = $this->connection->delete('1:blast_hit_data');
       $delete_query_1->condition('analysis_id', $analysis_id, '=');
       $delete_query_1->execute();
-      // Because of delete cascade this will also delete the
-      // analysisfeatureprop records.
+      // Because of delete cascade, the following query will also delete
+      // the analysisfeatureprop records.
       $delete_query_2 = $this->connection->delete('1:analysisfeature');
       $delete_query_2->condition('analysis_id', $analysis_id, '=');
       $delete_query_2->execute();
