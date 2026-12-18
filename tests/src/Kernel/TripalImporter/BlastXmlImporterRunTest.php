@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Tests the functionality of the run() method of the Traits Importer.
  */
-#[Group('traipal-analysis-blast')]
+#[Group('tripal-analysis-blast')]
 #[RunTestsInSeparateProcesses]
 class BlastXmlImporterRunTest extends ChadoTestKernelBase {
 
@@ -167,6 +167,8 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $this->installSchema('tripal_analysis_blast', [
       'tripal_analysis_blast',
     ]);
+
+    // Install module tables in the chado schema.
     \Drupal::service('tripal_analysis_blast.rebuild_service')->createCustomChadoTables();
 
     // Create and log-in a user.

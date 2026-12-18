@@ -129,8 +129,18 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
     $this->installEntitySchema('file');
     $this->installSchema('file', ['file_usage']);
     $this->installSchema('tripal_chado', ['tripal_custom_tables']);
+
     // Ensure we have our tripal import tables.
     $this->installSchema('tripal', ['tripal_import', 'tripal_jobs']);
+
+    // Install module tables in the public schema.
+    $this->installSchema('tripal_analysis_blast', [
+      'tripal_analysis_blast',
+    ]);
+
+    // Install module tables in the chado schema.
+    \Drupal::service('tripal_analysis_blast.rebuild_service')->createCustomChadoTables();
+
     // Create and log-in a user.
     $this->setUpCurrentUser();
 
@@ -184,7 +194,7 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
   /**
    * Tests building the importer form when all should be well.
    */
-  public function testTraitImporterFormValid() {
+  public function testBlastXmlImporterFormValid() {
 
     $plugin_id = 'blast_importer';
     $importer_label = 'Chado BLAST XML results loader';
@@ -265,7 +275,7 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
   /**
    * Tests submitting the importer form without required fields.
    */
-  public function testTraitImporterFormSubmitInvalid() {
+  public function testBlastXmlImporterFormSubmitInvalid() {
 
     $plugin_id = 'blast_importer';
 
@@ -281,6 +291,20 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
     // Setup the form_state without the required fields.
     $form_state = new FormState();
     $form_state->addBuildInfo('args', [$plugin_id]);
+
+    // Force validation on the form even though submitForm() sets
+    // programmed = TRUE.
+    $form_state->setValidationEnforced(TRUE);
+
+    // Provide empty/invalid user input.
+    $form_state->setUserInput([
+      'form_id' => 'tripal_importer_form',
+    ]);
+
+    // Build the form.
+    $form_id = 'Drupal\tripal\Form\TripalImporterForm';
+    $form_builder = \Drupal::formBuilder();
+    $form = $form_builder->buildForm($form_id, $form_state);
 
     // Now try validation!
     \Drupal::formBuilder()->submitForm(
@@ -303,17 +327,18 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
     foreach ($form_validation_messages as $element => $markup) {
       $helpful_output[] = $element . ' => ' . (string) $markup;
     }
+    $this->assertCount(3, $form_validation_messages,
+      'We expected three validation errors, but instead have: ' . implode(' AND ', $helpful_output));
     foreach ($expected as $text) {
       $this->assertStringContainsString($text, implode(' ', $helpful_output), 'We are missing an expected validation error');
     }
-    $this->assertCount(3, $form_validation_messages,
-      'We expected exactly three validation errors, but instead have: ' . implode(' AND ', $helpful_output));
+
   }
 
   /**
    * Tests submitting the importer form with only required fields.
    */
-  public function testTraitImporterFormSubmitMinimalValid() {
+  public function testBlastXmlImporterFormSubmitMinimalValid() {
 
     $plugin_id = 'blast_importer';
 
@@ -356,7 +381,7 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
   /**
    * Tests submitting the importer form with all fields.
    */
-  public function testTraitImporterFormSubmitAllFieldsValid() {
+  public function testBlastXmlImporterFormSubmitAllFieldsValid() {
 
     $plugin_id = 'blast_importer';
 
