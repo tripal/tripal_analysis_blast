@@ -107,7 +107,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
    */
   protected array $importer_definitions = [
     'id' => 'tripal-analysis-blast-xml-importer',
-    'label' => 'Chado BLAST XML results loader',
+    'label' => 'Chado BLAST XML Results Loader',
     'description' => 'Import a BLAST XML file into Chado',
     'file_types' => ['xml'],
     'use_analysis' => TRUE,

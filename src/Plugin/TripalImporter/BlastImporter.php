@@ -28,7 +28,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 #[TripalImporter(
   id: 'blast_importer',
-  label: new TranslatableMarkup('Chado BLAST XML results loader'),
+  label: new TranslatableMarkup('Chado BLAST XML Results Loader'),
   description: new TranslatableMarkup('Import a BLAST XML file into Chado'),
   file_types: [
     'xml',

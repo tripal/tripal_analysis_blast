@@ -197,7 +197,7 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
   public function testBlastXmlImporterFormValid() {
 
     $plugin_id = 'blast_importer';
-    $importer_label = 'Chado BLAST XML results loader';
+    $importer_label = 'Chado BLAST XML Results Loader';
 
     // Build the form using the Drupal form builder.
     $form = \Drupal::formBuilder()->getForm(

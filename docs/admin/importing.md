@@ -138,7 +138,7 @@ then select **BLAST Results**. An example:
 Import the BLAST XML results
 ----------------------------
 
-1. First navigate to the importer form **Tripal → Data Loaders → Chado BLAST XML results loader** and the importer page will be presented.
+1. First navigate to the importer form **Tripal → Data Loaders → Chado BLAST XML Results Loader** and the importer page will be presented.
 In the first section of this form you will provide the location of your xml file.
 There are multiple methods for providing the results file: via an upload interface,
 specifying a remote URL, or a file path that is local to the server.

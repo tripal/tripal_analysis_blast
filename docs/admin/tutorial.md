@@ -105,7 +105,7 @@ We will go through all the steps of adding blast results to a Tripal site.
 12. Import the xml file
     1. If necessary, move the xml file to a location you can access for uploading 
     2. Navigate to  **Tripal → Data Loaders → Chado FASTA File Loader**
-    3. Select **Chado BLAST xml results loader**
+    3. Select **Chado BLAST xml Results Loader**
     4. Upload the XML file
     5. For **Analysis**, select **BLAST search of Citrus sinensis mRNA predictions to UniProtKB/Swiss-Prot release 2026_04**
     6. For **Database**, select **UniProtKB/Swiss-Prot**
@@ -120,7 +120,7 @@ We will go through all the steps of adding blast results to a Tripal site.
         -------------------
         2026-12-31 23:59:59: Job ID 5.
         2026-12-31 23:59:59: Calling: tripal_run_importer(8)
-        Running 'Chado BLAST XML results loader' importer
+        Running 'Chado BLAST XML Results Loader' importer
         NOTE: Loading of this file is performed using a database transaction. If it fails or is terminated prematurely then all insertions and updates are rolled back and will not be found in the database
         T_blastXML_load: Parsing file "/tmp/tripal_analysis_blast_temp_1902_0.xml" from "/tmp/Citrus_sinensis-orange1.1g015632m.g.xml"
         Percent complete: 11.11 %. Memory: 39,070,080 bytes.
