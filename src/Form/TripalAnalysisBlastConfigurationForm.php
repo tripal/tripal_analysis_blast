@@ -99,7 +99,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
     $trigger = $form_state->getTriggeringElement();
     if ($trigger && $trigger['#name'] === 'database') {
       $fields_to_clear = [
-        'displayname',
         'hit_id',
         'hit_def',
         'hit_accession',
@@ -124,7 +123,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
 
     // Values stored in the public.tripal_analysis_blast table.
     $stored_values = $this->selectTripalAnalysisBlast($database);
-    $displayname = $form_state->getValue('displayname', $stored_values['displayname'] ?? '');
     $hit_id = $form_state->getValue('hit_id', $stored_values['regex_hit_id'] ?? '');
     $hit_def = $form_state->getValue('hit_def', $stored_values['regex_hit_def'] ?? '');
     $hit_accession = $form_state->getValue('hit_accession', $stored_values['regex_hit_accession'] ?? '');
@@ -173,14 +171,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
         to the corresponding database. If you need to change the url prefix, you can
         @db_page.', ['@db_page' => $db_page]),
         '#disabled' => TRUE,
-      ];
-
-      // Form element 'displayname' gets passed to a job as run_args[]
-      $form['databases']['database_settings']['displayname'] = [
-        '#type' => 'textfield',
-        '#title' => $this->t('Title for the blast analysis'),
-        '#default_value' => $displayname,
-        '#required' => FALSE,
       ];
     }
 
@@ -280,7 +270,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
       // public.tripal_analysis_blast and save it there.
       $tripal_analysis_blast_values = [
         'db_id' => $values['database'],
-        'displayname' => $values['displayname'],
         'regex_hit_id' => $values['hit_id'],
         'regex_hit_def' => $values['hit_def'],
         'regex_hit_accession' => $values['hit_accession'],

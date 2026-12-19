@@ -1352,7 +1352,6 @@ class BlastImporter extends ChadoImporterBase {
       'hit_organism' => '',
       'db_organism' => '',
     ];
-    $db_name = '';
 
     // Set defaults.
     if ($parser) {
@@ -1362,20 +1361,12 @@ class BlastImporter extends ChadoImporterBase {
       $hit_info['regex_hit_organism'] = $parser->regex_hit_organism;
       // @todo this will be of the format "Genus species (123)".
       $hit_info['db_organism'] = $parser->hit_organism;
-
-      $db_name = $parser->displayname;
     }
 
     // Get analysis information.
     $blast_object->analysis = $analysis;
-    $db->displayname = $db_name;
     $blast_object->db = $db;
-    if (!$db_name) {
-      $blast_object->title = $analysis->name;
-    }
-    else {
-      $blast_object->title = $db_name;
-    }
+    $blast_object->title = $analysis->name;
 
     // Load the XML. This XML is an portion of the original XML
     // file with only a single iteration. An iteration is

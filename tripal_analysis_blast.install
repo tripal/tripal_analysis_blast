@@ -162,25 +162,25 @@ function tripal_analysis_blast_add_default_parsers(
 
   // Install the default parsers.
   $parsers = [
+    // NCBI GenBank.
     0 => [
       'db_id' => $db_records[0]['db_id'],
-      'displayname' => 'NCBI GenBank',
       'regex_hit_id' => '/^Hit_id::(.*)$/',
       'regex_hit_def' => '/^Hit_def::(.*)$/',
       'regex_hit_accession' => '/^Hit_accession::(.*)$/',
       'regex_hit_organism' => '/^Hit_def::.*\[(.*?)\].*$/',
     ],
+    // ExPASy Swissprot.
     1 => [
       'db_id' => $db_records[1]['db_id'],
-      'displayname' => 'ExPASy Swissprot',
       'regex_hit_id' => '/^Hit_id::sp\|.*?\|(.*)$/',
       'regex_hit_def' => '/^Hit_def::(.*)$/',
       'regex_hit_accession' => '/^Hit_id::sp\|(.*?)\|/',
       'regex_hit_organism' => '/^Hit_def::.*?OS=(.*?)\s\w\w=.*$/',
     ],
+    // ExPASy TrEMBL.
     2 => [
       'db_id' => $db_records[2]['db_id'],
-      'displayname' => 'ExPASy TrEMBL',
       'regex_hit_id' => '/^Hit_id::sp\|.*?\|(.*)$/',
       'regex_hit_def' => '/^Hit_def::(.*)$/',
       'regex_hit_accession' => '/^Hit_id::sp\|(.*?)\|/',
@@ -227,11 +227,6 @@ function tripal_analysis_blast_schema(): array {
         'unsigned' => TRUE,
         'not null' => TRUE,
         'default' => 0,
-      ],
-      'displayname' => [
-        'type' => 'varchar',
-        'length' => 255,
-        'not null' => TRUE,
       ],
       'regex_hit_id' => [
         'type' => 'varchar',

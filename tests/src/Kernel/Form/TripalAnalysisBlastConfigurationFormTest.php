@@ -196,7 +196,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form fields in the database_settings container.
     $db_expectations = [
       'urlprefix' => 'textfield',
-      'displayname' => 'textfield',
       'hit_id' => 'textfield',
       'hit_def' => 'textfield',
       'hit_accession' => 'textfield',
@@ -274,7 +273,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     $form_state = new FormState();
     $form_values = [
       'database' => $this->db_id,
-      'displayname' => 'A database',
       'hit_id' => '/^1(\S+)/',
       'hit_def' => '/^2(\S+)/',
       'hit_accession' => '/^3(\S+)/',
@@ -317,7 +315,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     $form_state = new FormState();
     $form_values = [
       'database' => $this->db_id,
-      'displayname' => 'An updated database',
       'hit_id' => '/^up1(\S+)/',
       'hit_def' => '/^up2(\S+)/',
       'hit_accession' => '/^up3(\S+)/',
@@ -360,7 +357,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     $form_state = new FormState();
     $form_values = [
       'database' => $this->db_id,
-      'displayname' => '',
       'hit_id' => '',
       'hit_def' => '',
       'hit_accession' => '',
