@@ -1741,7 +1741,7 @@ class BlastImporter extends ChadoImporterBase {
     // Earlier form validation guarantees that all regex strings
     // include a capture in parentheses.
     foreach ($to_check as $regex_id => $variable) {
-      if (preg_match($hit_info[$regex_id], $keyed_value, $matches)) {
+      if ($hit_info[$regex_id] && preg_match($hit_info[$regex_id], $keyed_value, $matches)) {
         $hit_info[$variable] = $matches[1];
       }
     }
