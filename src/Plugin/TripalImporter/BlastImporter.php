@@ -1342,35 +1342,32 @@ class BlastImporter extends ChadoImporterBase {
       self::debugMsg('Retrieved parser for db_id=' . $db->db_id, $parser);
     }
 
+    // Initialize default regex and variable values.
+    $hit_info = [
+      'regex_hit_id' => '/^Hit_id::(.*?)\s.*$/',
+      'hit_id' => '',
+      'regex_hit_accession' => '/^Hit_id::(.*?)\s.*$/',
+      'accession' => '',
+      'regex_hit_def' => '/^Hit_id::.*?\s(.*)$/',
+      'hit_def' => '',
+      'regex_hit_organism' => '',
+      'hit_organism' => '',
+      'db_organism' => '',
+    ];
     $db_name = '';
     $is_genbank = '';
-    $regex_hit_id = '';
-    $regex_hit_def = '';
-    $regex_hit_organism = '';
-    $regex_hit_accession = '';
-    $db_organism = '';
 
     // Set defaults.
     if ($parser) {
+      $hit_info['regex_hit_id'] = $parser->regex_hit_id;
+      $hit_info['regex_hit_accession'] = $parser->regex_hit_accession;
+      $hit_info['regex_hit_def'] = $parser->regex_hit_def;
+      $hit_info['regex_hit_organism'] = $parser->regex_hit_organism;
+      // @todo this will be of the format "Genus species (123)".
+      $hit_info['db_organism'] = $parser->hit_organism;
+
       $db_name = $parser->displayname;
       $is_genbank = $parser->genbank_style;
-      $regex_hit_id = $parser->regex_hit_id;
-      $regex_hit_def = $parser->regex_hit_def;
-      $regex_hit_organism = $parser->regex_hit_organism;
-      $regex_hit_accession = $parser->regex_hit_accession;
-      // @todo this will be of the format "Genus species (123)".
-      $db_organism = $parser->hit_organism;
-    }
-
-    // Set default regular expressions if none have been specified.
-    if (!$regex_hit_id) {
-      $regex_hit_id = '/^(.*?)\s.*$/';
-    }
-    if (!$regex_hit_def) {
-      $regex_hit_def = '/^.*?\s(.*)$/';
-    }
-    if (!$regex_hit_accession) {
-      $regex_hit_accession = '/^(.*?)\s.*$/';
     }
 
     // Get analysis information.
@@ -1384,7 +1381,7 @@ class BlastImporter extends ChadoImporterBase {
       $blast_object->title = $db_name;
     }
 
-    // Load the XML. This XML is an extract of the original XML
+    // Load the XML. This XML is an portion of the original XML
     // file with only a single iteration. An iteration is
     // essentially all the hits for a single query sequence.
     $xml = new \XMLReader();
@@ -1421,10 +1418,10 @@ class BlastImporter extends ChadoImporterBase {
             $hits_array = [];
             $hit_count = 0;
             $number_hits = 0;
-            $accession = '';
-            $hit_name = '';
-            $description = '';
-            $hit_organism = 'Unknown';
+            $hit_info['accession'] = '';
+            $hit_info['hit_name'] = '';
+            $hit_info['description'] = '';
+            $hit_info['hit_organism'] = 'Unknown';
 
             // Initalize hsp variables.
             $hsp_array = [];
@@ -1446,10 +1443,10 @@ class BlastImporter extends ChadoImporterBase {
                   $best_score = 0;
                   $best_identity = 0;
                   $best_len = 0;
-                  $accession = '';
-                  $hit_name = '';
-                  $description = '';
-                  $hit_organism = 'Unknown';
+                  $hit_info['accession'] = '';
+                  $hit_info['hit_name'] = '';
+                  $hit_info['description'] = '';
+                  $hit_info['hit_organism'] = 'Unknown';
                 }
               }
 
@@ -1460,17 +1457,29 @@ class BlastImporter extends ChadoImporterBase {
                 $xml->read();
                 $hit_element_value = $xml->value;
 
+                // In NCBI BLAST XML output (-outfmt 5), <Hit_id> stores the
+                // database sequence identifier, while <Hit_def> stores the
+                // sequence description (or the full FASTA header when custom
+                // databases are built without -parse_seqids).
+                // Example of SwissProt hit:
+                // <Hit_id>sp|P51139|MSK3_MEDSA</Hit_id>
+                // <Hit_def>Glycogen synthase kinase-3 homolog MsK-3
+                //   OS=Medicago sativa OX=3879 GN=MSK-3 PE=2 SV=2</Hit_def>
+                // <Hit_accession>P51139</Hit_accession>
                 switch ($hit_element_name) {
                   case 'Hit_id':
                     // If parsing "name, acc, desc" from three tags (1/3)
                     if ($is_genbank) {
-                      $hit_name = $hit_element_value;
+                      $hit_info['hit_name'] = $hit_element_value;
+                    }
+                    else {
+                      self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
                     }
                     break;
 
                   case 'Hit_def':
                     if ($is_genbank) {
-                      $description = $hit_element_value;
+                      $hit_info['description'] = $hit_element_value;
                       // Look for the organism in the definition.
                       $hit_organism = preg_replace('/^.*\[(.*?)\].*$/', "$1", $hit_element_value, 1, $count);
                       if ($count == 0) {
@@ -1479,15 +1488,7 @@ class BlastImporter extends ChadoImporterBase {
                     }
                     else {
                       if ($hit_element_value != 'No definition line') {
-                        $accession = preg_replace($regex_hit_accession, "$1", $hit_element_value);
-                        $hit_name = preg_replace($regex_hit_id, "$1", $hit_element_value);
-                        $description = preg_replace($regex_hit_def, "$1", $hit_element_value);
-                        if ($regex_hit_organism) {
-                          $hit_organism = preg_replace($regex_hit_organism, "$1", $hit_element_value);
-                        }
-                        elseif ($db_organism) {
-                          $hit_organism = $db_organism;
-                        }
+                        self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
                       }
                     }
                     break;
@@ -1495,7 +1496,10 @@ class BlastImporter extends ChadoImporterBase {
                   case 'Hit_accession':
                     // If parsing "name, acc, desc" from three tags (3/3)
                     if ($is_genbank) {
-                      $accession = $hit_element_value;
+                      $hti_info['accession'] = $hit_element_value;
+                    }
+                    else {
+                      self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
                     }
                     break;
 
@@ -1643,24 +1647,24 @@ class BlastImporter extends ChadoImporterBase {
                 if (strcmp($xml->name, 'Hit') == 0) {
 
                   $number_hits++;
-                  $hits_array[$hit_count]['accession'] = $accession;
-                  $hits_array[$hit_count]['hit_organism'] = $hit_organism;
-                  $hits_array[$hit_count]['hit_name'] = $hit_name;
+                  $hits_array[$hit_count]['accession'] = $hit_info['accession'];
+                  $hits_array[$hit_count]['hit_organism'] = $hit_info['hit_organism'];
+                  $hits_array[$hit_count]['hit_name'] = $hit_info['hit_name'];
 
-                  if ($accession && $db->urlprefix) {
+                  if ($hit_info['accession'] && $db->urlprefix) {
                     // Replace {accession} placeholder with accession if this
                     // placeholder is present, otherwise append the accession
                     // to the url.
                     $hit_url = $db->urlprefix;
-                    if (!preg_replace('/{accession}/', $accession, $hit_url)) {
-                      $hit_url .= $accession;
+                    if (!preg_replace('/{accession}/', $hit_info['accession'], $hit_url)) {
+                      $hit_url .= $hit_info['accession'];
                     }
                     $hits_array[$hit_count]['hit_url'] = $hit_url;
                   }
                   else {
                     // Test if this is another feature in the database.
                     $sql = "SELECT feature_id FROM {1:feature} WHERE uniquename = :uniquename";
-                    $hit_feature_id = $chado_connection->query($sql, [':uniquename' => $hit_name])->fetchField();
+                    $hit_feature_id = $chado_connection->query($sql, [':uniquename' => $hit_info['hit_name']])->fetchField();
                     // If it is, add link to that feature.
                     if ($hit_feature_id) {
                       // @todo check this, seems odd.
@@ -1679,7 +1683,7 @@ class BlastImporter extends ChadoImporterBase {
                     $hits_array[$hit_count]['percent_identity'] = $percent_identity;
                   }
 
-                  $hits_array[$hit_count]['description'] = $description;
+                  $hits_array[$hit_count]['description'] = $hit_info['description'];
 
                   // If there is at least one HSP.
                   if (isset($hsp_array[0]['query_frame'])) {
@@ -1708,6 +1712,39 @@ class BlastImporter extends ChadoImporterBase {
     $blast_object->number_hits = $number_hits;
     $blast_object->hits_array = $hits_array;
     return $blast_object;
+  }
+
+  /**
+   * Evaluates an xml element for regex pattern matches.
+   *
+   * @param string $element
+   *   Xml element type, either 'Hit_id', 'Hit_def', or 'Hit_accession'.
+   * @param string $value
+   *   Value of the xml element.
+   * @param array &$hit_info
+   *   Array with regex strings and extracted values.
+   *
+   * @return void
+   *   No return value, modifies &$hit_info.
+   */
+  protected static function checkForRegex(string $element, string $value, array &$hit_info): void {
+    // The list of items to check: regex => variable.
+    $to_check = [
+      'regex_hit_accession' => 'accession',
+      'regex_hit_id' => 'hit_name',
+      'regex_hit_def' => 'description',
+      'regex_hit_organism' => 'hit_organism',
+    ];
+    // Including the element here as a prefix allows the regex to be
+    // made specific for a specific xml element.
+    $keyed_value = $element . '::' . $value;
+    // Earlier form validation guarantees that all regex strings
+    // include a capture in parentheses.
+    foreach ($to_check as $regex_id => $variable) {
+      if (preg_match($hit_info[$regex_id], $keyed_value, $matches)) {
+        $hit_info[$variable] = $matches[1];
+      }
+    }
   }
 
   /**
