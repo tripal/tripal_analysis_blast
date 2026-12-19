@@ -16,7 +16,7 @@ RUN bash /var/www/drupal/web/modules/contrib/tripal/set_phpunit_config.sh
 ## Enable module
 WORKDIR /var/www/drupal/web/modules/contrib/tripal_analysis_blast
 RUN service postgresql restart \
-  && vendor/bin/dr en tripal_analysis_blast --yes
+  && dr en tripal_analysis_blast --yes
 
 ## Set files directory permissions
 RUN chown -R www-data:www-data /var/www/drupal \
