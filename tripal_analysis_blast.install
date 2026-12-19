@@ -87,7 +87,7 @@ function tripal_analysis_blast_uninstall() {
 /**
  * Displays a status message.
  * 
- * This handles displaying both to the UI and to drush output.
+ * This handles displaying both to the UI and to dr output.
  * 
  * @param string $message
  *   The message to be displayed.
@@ -95,7 +95,7 @@ function tripal_analysis_blast_uninstall() {
 function tripal_analysis_blast_show_message(string $message) {
   // This is displayed when this module is installed with the UI.
   \Drupal::messenger()->addStatus($message);
-  // This is displayed when this module is installed with drush.
+  // This is displayed when this module is installed with dr.
   \Drupal::logger('tripal_analysis_blast')->notice($message);
 }
 

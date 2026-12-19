@@ -7,18 +7,18 @@ We will go through all the steps of adding blast results to a Tripal site.
     1. TBD
 
 2. Enable the Tripal Analysis Blast module
-    1. Command line: `drush en tripal_analysis_blast`
+    1. Command line: `dr en tripal_analysis_blast`
     2. Or through the user interface: **Extend → Check: Tripal Analysis Blast → Click the Install button**
 
 3. Rebuild the Drupal cache
-    1. Command line: `drush cache:rebuild`
+    1. Command line: `dr cache:rebuild`
     2. Or through the user interface: **Configuration → Development → Performance → Clear all caches**
 
 4. Prepare the content types we will need.
     1. Navigate to **Tripal → Page Structure → + Import type collection**
     2. Check **Genomic Content Types (Chado)**
     3. Click the **Import** button.
-    4. Run the job with the command provided, e.g. `drush trp-run-jobs --job_id=3 --username=drupaladmin --root=/var/www/drupal/web`
+    4. Run the job with the command provided, e.g. `dr trp-run-jobs --job_id=3 --username=drupaladmin --root=/var/www/drupal/web`
 
 5. Add the blast results field.
     1. Navigate to  **Tripal → Extensions → Tripal Analysis Blast**
@@ -54,7 +54,7 @@ We will go through all the steps of adding blast results to a Tripal site.
     6. For **Organism**, select **Citrus sinensis**
     7. For **Sequence Type**, type in **mRNA**. The autocomplete will provide the option **mRNA (SO:0000234)**. Click on that
     8. The remainder is left at defaults. Click the **Import FASTA file** button
-    9. Run the job using the command provided, e.g. `drush trp-run-jobs --job_id=4 --username=drupaladmin --root=/var/www/drupal/web`
+    9. Run the job using the command provided, e.g. `dr trp-run-jobs --job_id=4 --username=drupaladmin --root=/var/www/drupal/web`
 
         ```
         2026-12-31 23:59:59

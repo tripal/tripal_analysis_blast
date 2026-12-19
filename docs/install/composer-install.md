@@ -20,7 +20,7 @@ git clone https://github.com/tripal/tripal_analysis_blast
    Administration Toolbar > Extend and selecting the checkbox beside
    Tripal Analysis Blast before clicking "Install".
 ```
-drush en tripal_analysis_blast
+dr en tripal_analysis_blast
 ```
 
 !!! note "Process once Composer is available"
