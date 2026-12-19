@@ -143,8 +143,9 @@ class ChadoBlastResultsFormatterDefault extends ChadoFormatterBase implements Co
         $current_page_num = $pager->getCurrentPage();
         $offset = $num_results_per_page * $current_page_num;
 
-        // Result title. If the linked analysis is published, make it clickable.
-        $result_name = 'BLAST of ' . $blast_result['feature_name'] . ' vs. ' . $db['name'];
+        // Result title is the title of the associated analysis.
+        // If this linked analysis is published, make it clickable.
+        $result_name = $analysis['name'];
         if ($analysis['entity_id']) {
           $analysis_url = 'base://bio_data/' . $analysis['entity_id'];
           $result_name = Link::fromTextAndUrl($result_name, Url::fromUri($analysis_url, []))->toString();
