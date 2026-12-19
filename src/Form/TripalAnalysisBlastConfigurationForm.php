@@ -99,7 +99,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
     $trigger = $form_state->getTriggeringElement();
     if ($trigger && $trigger['#name'] === 'database') {
       $fields_to_clear = [
-        'gb_style_parser',
         'displayname',
         'hit_id',
         'hit_def',
@@ -125,7 +124,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
 
     // Values stored in the public.tripal_analysis_blast table.
     $stored_values = $this->selectTripalAnalysisBlast($database);
-    $gb_style_parser = $form_state->getValue('gb_style_parser', $stored_values['genbank_style'] ?? 0);
     $displayname = $form_state->getValue('displayname', $stored_values['displayname'] ?? '');
     $hit_id = $form_state->getValue('hit_id', $stored_values['regex_hit_id'] ?? '');
     $hit_def = $form_state->getValue('hit_def', $stored_values['regex_hit_def'] ?? '');
@@ -184,29 +182,10 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
         '#default_value' => $displayname,
         '#required' => FALSE,
       ];
-
-      $form['databases']['database_settings']['gb_style_parser'] = [
-        '#type' => 'checkbox',
-        '#title' => $this->t('Use GenBank style parser'),
-        '#description' => $this->t('This will override all regular expression settings for the selected database.'),
-        '#default_value' => $gb_style_parser,
-        '#ajax' => [
-          'callback' => '::genBankStyleChangedCallback',
-          'wrapper' => 'tripal-analysis-blast-configuration-genbank-style',
-          'event' => 'change',
-        ],
-      ];
-
-      $form['databases']['database_settings']['database_genbank_style'] = [
-        '#type' => 'container',
-        '#attributes' => [
-          'id' => 'tripal-analysis-blast-configuration-genbank-style',
-        ],
-      ];
     }
 
-    if (!empty($database) && empty($gb_style_parser)) {
-      $form['databases']['database_settings']['database_genbank_style']['hit_id'] = [
+    if (!empty($database)) {
+      $form['databases']['database_settings']['hit_id'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Regular expression for Hit Name'),
         '#description' => $this->t('A regular expression that will extract the name of the hit sequence from the BLAST results. If not specified, then %regex will be used.',
@@ -214,37 +193,36 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
         '#default_value' => $hit_id,
       ];
 
-      $form['databases']['database_settings']['database_genbank_style']['hit_def'] = [
+      $form['databases']['database_settings']['hit_def'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Regular expression for Hit Description. If not specified, then %regex will be used.',
         ['%regex' => '/^.*?\s(.*)$/']),
         '#default_value' => $hit_def,
       ];
 
-      $form['databases']['database_settings']['database_genbank_style']['hit_accession'] = [
+      $form['databases']['database_settings']['hit_accession'] = [
         '#type' => 'textfield',
         '#title' => $this->t('Regular expression for Hit Accession. If not specified, then %regex will be used.',
         ['%regex' => '/^(.*?)\s.*$/']),
         '#default_value' => $hit_accession,
       ];
 
-      $form['databases']['database_settings']['database_genbank_style']['hit_organism_re'] = [
+      $form['databases']['database_settings']['hit_organism_re'] = [
         '#type' => 'textfield',
-        '#title' => $this->t('Regular expression for Organism. There is no default. For GenBank style parser this is %gbstyle',
-          ['%gbstyle' => '/^.*\[(.*?)\].*$/']),
+        '#title' => $this->t('Regular expression for Organism. There is no default.'),
         '#default_value' => $hit_organism_re,
       ];
 
       // Get the organism select element or auto-complete element and
       // its validator.
-      $form['databases']['database_settings']['database_genbank_style']['organism_id'] = ChadoOrganismFormElementController::getFormElement([], $hit_organism, []);
-      $form['databases']['database_settings']['database_genbank_style']['organism_id']['#title'] = $this->t('Organism');
-      $form['databases']['database_settings']['database_genbank_style']['organism_id']['#description'] = $this->t(
+      $form['databases']['database_settings']['organism_id'] = ChadoOrganismFormElementController::getFormElement([], $hit_organism, []);
+      $form['databases']['database_settings']['organism_id']['#title'] = $this->t('Organism');
+      $form['databases']['database_settings']['organism_id']['#description'] = $this->t(
         'If the organism for the match cannot be determined using a regular
         expression but the database only contains a single organism, then
         you may specify the organism here. If the organism can be
         determined using a regular expression then leave this field blank.');
-      $form['databases']['database_settings']['database_genbank_style']['organism_id']['#element_validate']
+      $form['databases']['database_settings']['organism_id']['#element_validate']
         = [[ChadoOrganismFormElementController::class, 'validateAutocomplete']];
     }
 
@@ -257,14 +235,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
   public function databaseChangedCallback(array &$form, FormStateInterface $form_state) {
     $form_state->setRebuild(TRUE);
     return $form['databases']['database_settings'];
-  }
-
-  /**
-   * Ajax callback for GenBank style checkbox.
-   */
-  public function genBankStyleChangedCallback(array &$form, FormStateInterface $form_state) {
-    $form_state->setRebuild(TRUE);
-    return $form['databases']['database_settings']['database_genbank_style'];
   }
 
   /**
@@ -316,7 +286,6 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
         'regex_hit_accession' => $values['hit_accession'],
         'regex_hit_organism' => $values['hit_organism_re'],
         'hit_organism' => $values['organism_id'],
-        'genbank_style' => $values['gb_style_parser'],
       ];
       $this->upsertTripalAnalysisBlast($tripal_analysis_blast_values);
     }

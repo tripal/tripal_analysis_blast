@@ -168,7 +168,6 @@ function tripal_analysis_blast_add_default_parsers(
       'regex_hit_id' => '/^Hit_id::(.*)$/',
       'regex_hit_def' => '/^Hit_def::(.*)$/',
       'regex_hit_accession' => '/^Hit_accession::(.*)$/',
-      'genbank_style' => 0,
       'regex_hit_organism' => '/^Hit_def::.*\[(.*?)\].*$/',
     ],
     1 => [
@@ -177,7 +176,6 @@ function tripal_analysis_blast_add_default_parsers(
       'regex_hit_id' => '/^Hit_id::sp\|.*?\|(.*)$/',
       'regex_hit_def' => '/^Hit_def::(.*)$/',
       'regex_hit_accession' => '/^Hit_id::sp\|(.*?)\|/',
-      'genbank_style' => 0,
       'regex_hit_organism' => '/^Hit_def::.*?OS=(.*?)\s\w\w=.*$/',
     ],
     2 => [
@@ -186,7 +184,6 @@ function tripal_analysis_blast_add_default_parsers(
       'regex_hit_id' => '/^Hit_id::sp\|.*?\|(.*)$/',
       'regex_hit_def' => '/^Hit_def::(.*)$/',
       'regex_hit_accession' => '/^Hit_id::sp\|(.*?)\|/',
-      'genbank_style' => 0,
       'regex_hit_organism' => '/^Hit_def::.*?OS=(.*?)\s\w\w=.*$/',
     ],
   ];
@@ -255,11 +252,6 @@ function tripal_analysis_blast_schema(): array {
       'hit_organism' => [
         'type' => 'varchar',
         'length' => 255,
-      ],
-      'genbank_style' => [
-        'type' => 'int',
-        'unsigned' => TRUE,
-        'default' => 0,
       ],
     ],
     'indexes' => [

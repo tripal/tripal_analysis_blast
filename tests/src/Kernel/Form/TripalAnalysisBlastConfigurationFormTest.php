@@ -77,7 +77,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     'hit_accession' => 'regex_hit_accession',
     'hit_organism_re' => 'regex_hit_organism',
     'organism_id' => 'hit_organism',
-    'gb_style_parser' => 'genbank_style',
   ];
 
   /**
@@ -162,12 +161,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     $this->assertEquals('container', $element_type,
       'Missing a container for the database settings');
 
-    // Without ajax triggered, the remaining fields should be missing.
-    $expectations = [
-      'database_genbank_style' => '',
-    ];
-    $this->validateFormElements($form['databases']['database_settings'], $expectations);
-
     // Confirm we have a submit button.
     $expectations = [
       'submit' => 'submit',
@@ -183,8 +176,7 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     $this->assertStringContainsString('A database was not selected', $form_validation_messages['database'] ?? NULL,
       'Did not receive the expected validation error message');
 
-    /** CASE 2: Database specified, genbank style not checked */
-    // Generate the form again with a database specified.
+    /** CASE 2: Database specified */
     $form_state = new FormState();
     $form_state->setValues([
       'database' => $this->db_id,
@@ -200,57 +192,20 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form elements that are always there.
     $this->validateFormElements($form['databases'], $base_expectations);
 
+
     // Validate expected form fields in the database_settings container.
     $db_expectations = [
       'urlprefix' => 'textfield',
       'displayname' => 'textfield',
-      'gb_style_parser' => 'checkbox',
-      'database_genbank_style' => 'container',
-    ];
-    $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
-
-    // Validate expected form fields in the database_genbank_style container.
-    $genbank_expectations = [
       'hit_id' => 'textfield',
       'hit_def' => 'textfield',
       'hit_accession' => 'textfield',
       'hit_organism_re' => 'textfield',
       'organism_id' => 'select',
     ];
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $genbank_expectations);
-
-    /** CASE 3: Database specified, genbank style is checked */
-    // Triggering the genbank_style ajax should remove the fields.
-    $form_state = new FormState();
-    $form_state->setValues([
-      'database' => $this->db_id,
-      'gb_style_parser' => 1,
-    ]);
-    $form = $form_object->buildForm([], $form_state);
-
-    // No validation error expected when database is specified.
-    $form_object->validateForm($form, $form_state);
-    $form_validation_messages = $form_state->getErrors();
-    $this->assertEmpty($form_validation_messages,
-      'Do not expect any validation errors for valid database');
-
-    // Validate expected form elements that are always there.
-    $this->validateFormElements($form['databases'], $base_expectations);
-
-    // Validate expected form fields in the database_settings container.
     $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
 
-    // Validate form fields that should now not be present.
-    $override_expectations = [
-      'hit_id' => '',
-      'hit_def' => '',
-      'hit_accession' => '',
-      'hit_organism_re' => '',
-      'organism_id' => '',
-    ];
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $override_expectations);
-
-    /** CASE 4: Invalid values caught by validation. */
+    /** CASE 3: Invalid values caught by validation. */
     // Generate the form again with a database specified.
     $form_state = new FormState();
     $form_state->setValues([
@@ -286,10 +241,7 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form fields in the database_settings container.
     $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
 
-    // Validate expected form fields in the database_genbank_style container.
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $genbank_expectations);
-
-    /** CASE 5: Regular expression are valid but do not contain parentheses. */
+    /** CASE 4: Regular expression are valid but do not contain parentheses. */
     // Generate the form again with a database specified.
     $form_state = new FormState();
     $form_state->setValues([
@@ -318,15 +270,11 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form fields in the database_settings container.
     $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
 
-    // Validate expected form fields in the database_genbank_style container.
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $genbank_expectations);
-
-    /** CASE 6: All values are specified and are valid. */
+    /** CASE 5: All values are specified and are valid. */
     $form_state = new FormState();
     $form_values = [
       'database' => $this->db_id,
       'displayname' => 'A database',
-      'gb_style_parser' => 0,
       'hit_id' => '/^1(\S+)/',
       'hit_def' => '/^2(\S+)/',
       'hit_accession' => '/^3(\S+)/',
@@ -348,9 +296,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form fields in the database_settings container.
     $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
 
-    // Validate expected form fields in the database_genbank_style container.
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $genbank_expectations);
-
     // Submit the form.
     $form_object->submitForm($form, $form_state);
 
@@ -368,12 +313,11 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
         'Incorrect value stored in tripal_analysis_blast table in column "' . $db_column . '" from form key "' . $key . '"');
     }
 
-    /** CASE 7: Update existing valid values. */
+    /** CASE 6: Update existing valid values. */
     $form_state = new FormState();
     $form_values = [
       'database' => $this->db_id,
       'displayname' => 'An updated database',
-      'gb_style_parser' => 0,
       'hit_id' => '/^up1(\S+)/',
       'hit_def' => '/^up2(\S+)/',
       'hit_accession' => '/^up3(\S+)/',
@@ -395,9 +339,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form fields in the database_settings container.
     $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
 
-    // Validate expected form fields in the database_genbank_style container.
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $genbank_expectations);
-
     // Submit the form.
     $form_object->submitForm($form, $form_state);
 
@@ -415,12 +356,11 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
         'Incorrect value stored in tripal_analysis_blast table in column "' . $db_column . '" from form key "' . $key . '"');
     }
 
-    /** CASE 8: Removing table record by supplying all empty values. */
+    /** CASE 7: Removing table record by supplying all empty values. */
     $form_state = new FormState();
     $form_values = [
       'database' => $this->db_id,
       'displayname' => '',
-      'gb_style_parser' => 0,
       'hit_id' => '',
       'hit_def' => '',
       'hit_accession' => '',
@@ -441,9 +381,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
 
     // Validate expected form fields in the database_settings container.
     $this->validateFormElements($form['databases']['database_settings'], $db_expectations);
-
-    // Validate expected form fields in the database_genbank_style container.
-    $this->validateFormElements($form['databases']['database_settings']['database_genbank_style'], $genbank_expectations);
 
     // Submit the form.
     $form_object->submitForm($form, $form_state);

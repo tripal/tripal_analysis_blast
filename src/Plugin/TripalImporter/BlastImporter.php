@@ -323,9 +323,7 @@ class BlastImporter extends ChadoImporterBase {
         This blast module will attempt to extract the match name,
         match accession, and organism from each match.
         To ensure the parser is able to properly extract this information,
-        please set the proper regular expression values on the @settings_page.
-        Databases from NCBI have a built-in parser. On the Blast Settings page,
-        simply click the box "Use GenBank style parser"',
+        please set the proper regular expression values on the @settings_page.',
         [
           '@add_database' => $add_db_page,
           '@settings_page' => $settings_page,
@@ -1355,7 +1353,6 @@ class BlastImporter extends ChadoImporterBase {
       'db_organism' => '',
     ];
     $db_name = '';
-    $is_genbank = '';
 
     // Set defaults.
     if ($parser) {
@@ -1367,7 +1364,6 @@ class BlastImporter extends ChadoImporterBase {
       $hit_info['db_organism'] = $parser->hit_organism;
 
       $db_name = $parser->displayname;
-      $is_genbank = $parser->genbank_style;
     }
 
     // Get analysis information.
@@ -1468,39 +1464,17 @@ class BlastImporter extends ChadoImporterBase {
                 // <Hit_accession>P51139</Hit_accession>
                 switch ($hit_element_name) {
                   case 'Hit_id':
-                    // If parsing "name, acc, desc" from three tags (1/3)
-                    if ($is_genbank) {
-                      $hit_info['hit_name'] = $hit_element_value;
-                    }
-                    else {
-                      self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
-                    }
+                    self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
                     break;
 
                   case 'Hit_def':
-                    if ($is_genbank) {
-                      $hit_info['description'] = $hit_element_value;
-                      // Look for the organism in the definition.
-                      $hit_organism = preg_replace('/^.*\[(.*?)\].*$/', "$1", $hit_element_value, 1, $count);
-                      if ($count == 0) {
-                        $hit_organism = 'Unknown';
-                      }
-                    }
-                    else {
-                      if ($hit_element_value != 'No definition line') {
-                        self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
-                      }
+                    if ($hit_element_value != 'No definition line') {
+                      self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
                     }
                     break;
 
                   case 'Hit_accession':
-                    // If parsing "name, acc, desc" from three tags (3/3)
-                    if ($is_genbank) {
-                      $hti_info['accession'] = $hit_element_value;
-                    }
-                    else {
-                      self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
-                    }
+                    self::checkForRegex($hit_element_name, $hit_element_value, $hit_info);
                     break;
 
                   case 'Hit_hsps':
