@@ -165,11 +165,11 @@ function tripal_analysis_blast_add_default_parsers(
     0 => [
       'db_id' => $db_records[0]['db_id'],
       'displayname' => 'NCBI GenBank',
-      'regex_hit_id' => '',
-      'regex_hit_def' => '',
-      'regex_hit_accession' => '',
-      'genbank_style' => 1,
-      'regex_hit_organism' => '',
+      'regex_hit_id' => '/^Hit_id::(.*)$/',
+      'regex_hit_def' => '/^Hit_def::(.*)$/',
+      'regex_hit_accession' => '/^Hit_accession::(.*)$/',
+      'genbank_style' => 0,
+      'regex_hit_organism' => '/^Hit_def::.*\[(.*?)\].*$/',
     ],
     1 => [
       'db_id' => $db_records[1]['db_id'],
