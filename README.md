@@ -28,20 +28,21 @@ PHPUnit for testing and CodeClimate to ensure good test coverage and maintainabi
 
 The following compatibility is proven via automated testing workflows.
 
-| PHP\Drupal | 11.3.x              | 11.4.x              | 11.5.x              | 12.0.x              |
-|------------|---------------------|---------------------|---------------------|---------------------|
-| **PHP8.3** | ![Grid83-113-Badge] | ![Grid83-114-Badge] | not supported       | not supported       |
-| **PHP8.4** | ![Grid84-113-Badge] | ![Grid84-114-Badge] | not supported       | not supported       |
-| **PHP8.5** | ![Grid85-113-Badge] | ![Grid85-114-Badge] | not yet released    | not yet released    |
-| **PHP8.6** | not supported       | not supported       | not yet supported   | not yet supported   |
+| PHP\Drupal | 11.4.x              | 11.5.x              | 12.0.x              |
+|------------|---------------------|---------------------|---------------------|
+| **PHP8.3** | ![Grid83-114-Badge] | ![Grid83-115-Badge] | not supported       |
+| **PHP8.4** | ![Grid84-114-Badge] | ![Grid84-115-Badge] | not supported       |
+| **PHP8.5** | ![Grid85-114-Badge] | ![Grid85-115-Badge] | ![Grid85-120-Badge] |
+| **PHP8.6** | not supported       | not supported       | not yet supported   |
 
 
-[Grid83-113-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.3_D11_3x.yml/badge.svg
-[Grid83-114-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.3_D11_4x.yml/badge.svg
-[Grid84-113-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.4_D11_3x.yml/badge.svg
-[Grid84-114-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.4_D11_4x.yml/badge.svg
-[Grid85-113-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.5_D11_3x.yml/badge.svg
-[Grid85-114-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.5_D11_4x.yml/badge.svg
+[Grid83-114-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.3_D11_3x.yml/badge.svg
+[Grid83-115-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.3_D11_4x.yml/badge.svg
+[Grid84-114-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.4_D11_3x.yml/badge.svg
+[Grid84-115-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.4_D11_4x.yml/badge.svg
+[Grid85-114-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.5_D11_3x.yml/badge.svg
+[Grid85-115-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.5_D11_4x.yml/badge.svg
+[Grid85-120-Badge]: https://github.com/tripal/tripal_analysis_blast/actions/workflows/MAIN-phpunit-php8.5_D12_0x.yml/badge.svg
 
 # Related Modules
 In addition to display of BLAST results there are a few other modules that support BLAST.

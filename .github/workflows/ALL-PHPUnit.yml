@@ -31,8 +31,8 @@ jobs:
           - '16'
           - '18'
         drupal-version:
-          - '11.3.x'
           - '11.4.x'
+          - '11.5.x'
           - '11.x-dev'
         exclude:
           # Drupal 11.x is the bleeding edge so only run it on the latest php.
@@ -51,7 +51,7 @@ jobs:
     steps:
       # Check out the repo
       - name: 'Checkout Repository'
-        uses: 'actions/checkout@v6'
+        uses: 'actions/checkout@v7'
       # Here we pull the development tripaldocker image for this combo in our matrix
       - name: 'Run Automated testing'
         uses: 'tripal/test-tripal-action@v1.9'
