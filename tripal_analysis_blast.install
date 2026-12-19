@@ -174,20 +174,20 @@ function tripal_analysis_blast_add_default_parsers(
     1 => [
       'db_id' => $db_records[1]['db_id'],
       'displayname' => 'ExPASy Swissprot',
-      'regex_hit_id' => '/^sp\|.*?\|(.*?)\s.*?$/',
-      'regex_hit_def' => '/^sp\|.*?\|.*?\s(.*)$/',
-      'regex_hit_accession' => '/sp\|(.*?)\|.*?\s.*?$/',
+      'regex_hit_id' => '/^Hit_id::sp\|.*?\|(.*)$/',
+      'regex_hit_def' => '/^Hit_def::(.*)$/',
+      'regex_hit_accession' => '/^Hit_id::sp\|(.*?)\|/',
       'genbank_style' => 0,
-      'regex_hit_organism' => '/^.*?OS=(.*?)\s\w\w=.*$/',
+      'regex_hit_organism' => '/^Hit_def::.*?OS=(.*?)\s\w\w=.*$/',
     ],
     2 => [
       'db_id' => $db_records[2]['db_id'],
       'displayname' => 'ExPASy TrEMBL',
-      'regex_hit_id' => '/^.*?\|(.*?)\s.*?$/',
-      'regex_hit_def' => '/^.*?\|.*?\s(.*)$/',
-      'regex_hit_accession' => '/^(.*?)\|.*?\s.*?$/',
+      'regex_hit_id' => '/^Hit_id::sp\|.*?\|(.*)$/',
+      'regex_hit_def' => '/^Hit_def::(.*)$/',
+      'regex_hit_accession' => '/^Hit_id::sp\|(.*?)\|/',
       'genbank_style' => 0,
-      'regex_hit_organism' => '/^.*?OS=(.*?)\s\w\w=.*$/',
+      'regex_hit_organism' => '/^Hit_def::.*?OS=(.*?)\s\w\w=.*$/',
     ],
   ];
   foreach ($parsers as $parser) {
