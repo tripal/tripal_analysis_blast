@@ -95,24 +95,6 @@ We could then use the following values for adding the SwissProt database:
     The URL prefix is important here, as it will allow you to include links to the
     hit (subject) sequences later.
 
-Adding a Database cross-reference record
-----------------------------------------
-
-Organizations such as NCBI or ExPASy contain many different blast databases,
-and different versions of those databases which are updated periodically.
-We want to create a specific cross-reference to the exact database and version
-that we used for our BLAST search.
-Navigate to
-**Tripal → Tripal Terms → Manage Database Cross References**
-and then clicking on **Add a new database cross reference**.
-
-  | Field Name | Value | Notes |
-  |------------|-------|-------|
-  | External Database Name | ExPASy Swiss-Prot | This matches the database record that we just created |
-  | External Database Accession | Release 2026_03 | This specifies which version of the database was used |
-  | External Database Accession Version |  | can be left blank |
-  | External Database Accession Description |  | can be left blank |
-
 Adding an Analysis record for the BLAST search
 ----------------------------------------------
 

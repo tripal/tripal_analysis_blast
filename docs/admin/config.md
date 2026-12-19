@@ -59,6 +59,17 @@ default settings that are installed by this module.
 
 ![Configuration example for SwissProt database](configuration-2.png)
 
+Here are the settings for the SwissProt database as provided as defaults.
+
+![Configuration for the SwissProt database](configuration-3.png)
+
+!!! note
+    The Blast xml format has three fields important for this configuration.
+    The name of the field can be included in the regular expression with a `::` delimiter
+    as shown in the example above, to provide specificity in which field is examined.
+    The three fields are **Hit_id**, **Hit_def**, and **Hit_accession**.
+    You can examine your specific XML file to see how values are stored.
+
 ## Display Configuration
 
 You can configure how many blast results are displayed at one time by changing a value
