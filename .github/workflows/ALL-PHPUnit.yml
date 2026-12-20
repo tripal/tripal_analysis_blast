@@ -33,20 +33,25 @@ jobs:
         drupal-version:
           - '11.4.x'
           - '11.5.x'
-          - '11.x-dev'
+          - '12.0.x'
+          - 'dev-main'
         exclude:
-          # Drupal 11.x is the bleeding edge so only run it on the latest php.
+          # Drupal 12.x does not run on php < 8.5.
           - php-version: '8.3'
-            drupal-version: '11.x-dev'
+            drupal-version: '12.0.x'
+          - php-version: '8.3'
+            drupal-version: 'dev-main'
           - php-version: '8.4'
-            drupal-version: '11.x-dev'
-          # Drupal 11.x is the bleeding edge so only run it on the latest postgreSQL.
+            drupal-version: '12.0.x'
+          - php-version: '8.4'
+            drupal-version: 'dev-main'
+          # Drupal dev-main is the bleeding edge so only run it on the latest postgreSQL.
           - php-version: '8.4'
             pgsql-version: '16'
-            drupal-version: '11.x-dev'
+            drupal-version: 'dev-main'
           - php-version: '8.5'
             pgsql-version: '16'
-            drupal-version: '11.x-dev'
+            drupal-version: 'dev-main'
 
     steps:
       # Check out the repo
