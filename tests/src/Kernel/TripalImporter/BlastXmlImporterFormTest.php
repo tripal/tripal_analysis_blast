@@ -301,11 +301,6 @@ class BlastXmlImporterFormTest extends ChadoTestKernelBase {
       'form_id' => 'tripal_importer_form',
     ]);
 
-    // Build the form.
-    $form_id = 'Drupal\tripal\Form\TripalImporterForm';
-    $form_builder = \Drupal::formBuilder();
-    $form = $form_builder->buildForm($form_id, $form_state);
-
     // Now try validation!
     \Drupal::formBuilder()->submitForm(
       'Drupal\tripal\Form\TripalImporterForm',

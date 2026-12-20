@@ -192,7 +192,6 @@ class TripalAnalysisBlastConfigurationFormTest extends ChadoTestKernelBase {
     // Validate expected form elements that are always there.
     $this->validateFormElements($form['databases'], $base_expectations);
 
-
     // Validate expected form fields in the database_settings container.
     $db_expectations = [
       'urlprefix' => 'textfield',
