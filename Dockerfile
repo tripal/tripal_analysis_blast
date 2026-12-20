@@ -16,9 +16,13 @@ RUN bash /var/www/drupal/web/modules/contrib/tripal/set_phpunit_config.sh
 ## Enable module
 WORKDIR /var/www/drupal/web/modules/contrib/tripal_analysis_blast
 RUN service postgresql restart \
+  && echo "CP1a drupalversion=\"$drupalversion\"" \
+  && echo "CP1b drupal_version=\"$drupal_version\"" \
   && if [[ "$drupalversion" == 11.4* ]]; then \
+       echo "CP2" ; \
        drush en tripal_analysis_blast --yes; \
      else \
+       echo "CP3" ; \
        /var/www/drupal/vendor/bin/dr en tripal_analysis_blast -n; \
      fi
 
