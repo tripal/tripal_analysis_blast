@@ -18,7 +18,7 @@ WORKDIR /var/www/drupal/web/modules/contrib/tripal_analysis_blast
 RUN service postgresql restart \
   && echo "CP1a drupalversion=\"$drupalversion\"" \
   && echo "CP1b drupal_version=\"$drupal_version\"" \
-  && if [[ "$drupalversion" == 11.4* ]]; then \
+  && if [ "${drupal_version%.*}" = "11.4" ]; then
        echo "CP2" ; \
        drush en tripal_analysis_blast --yes; \
      else \
