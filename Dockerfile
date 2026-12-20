@@ -3,6 +3,9 @@ ARG phpversion='8.5'
 ARG pgsqlversion="18"
 FROM tripalproject/tripaldocker:drupal${drupalversion}-php${phpversion}-pgsql${pgsqlversion}
 
+## Redefine the global args so that they are within the build scope.
+ARG drupalversion
+
 LABEL org.opencontainers.image.source="https://github.com/tripal/tripal_analysis_blast"
 LABEL org.opencontainers.image.description="Provides a demonstration of the Tripal Analysis Blast module installed in the most recent version of Tripal 4"
 LABEL org.opencontainers.image.licenses="GPL-3.0-or-later"
@@ -19,7 +22,7 @@ RUN service postgresql restart \
   && echo "CP1a drupalversion=\"$drupalversion\"" \
   && echo "CP1b drupal_version=\"$drupal_version\"" \
   && echo "CP1c drupal_version=\"$drupal-version\"" \
-  && if [ "${drupal-version%.*}" = "11.4" ]; then \
+  && if [ "${drupalversion%.*}" = "11.4" ]; then \
        echo "CP2" ; \
        drush en tripal_analysis_blast --yes; \
      else \
