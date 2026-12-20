@@ -368,8 +368,8 @@ class BlastImporter extends ChadoImporterBase {
       $form['unloader']['existing_analysis_id'] = [
         '#title' => $this->t('Existing BLAST Search Analysis'),
         '#type' => 'select',
-        '#description' => $this->t('Choose the analysis which has BLAST results that you want to delete.'),
-        // Required but only for the deletion submit, will validate separately.
+        '#description' => $this->t('Choose the analysis which has BLAST results that you want to delete. Only analyses with associated BLAST results are listed here.'),
+        // Required, but only for the deletion submit, will validate separately.
         '#required' => FALSE,
         '#options' => $existing_analyses,
         '#empty_option' => $this->t('- Select -'),
