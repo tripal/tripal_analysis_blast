@@ -16,7 +16,11 @@ RUN bash /var/www/drupal/web/modules/contrib/tripal/set_phpunit_config.sh
 ## Enable module
 WORKDIR /var/www/drupal/web/modules/contrib/tripal_analysis_blast
 RUN service postgresql restart \
-  && /var/www/drupal/vendor/bin/dr en tripal_analysis_blast --yes
+  && if [ "${drupalversion%%.%*}" = "11.4" ]; then \
+       drush en tripal_analysis_blast --yes; \
+     else \
+       /var/www/drupal/vendor/bin/dr en tripal_analysis_blast -n; \
+     fi
 
 ## Set files directory permissions
 RUN chown -R www-data:www-data /var/www/drupal \
