@@ -12,18 +12,20 @@ LABEL org.opencontainers.image.licenses="GPL-3.0-or-later"
 
 COPY . /var/www/drupal/web/modules/contrib/tripal_analysis_blast
 
+WORKDIR /var/www/drupal
+
 ## Set correct config based on versions.
-RUN rm -f ./phpunit.xml
-RUN bash /var/www/drupal/web/modules/contrib/tripal/set_phpunit_config.sh
+RUN rm -f ./phpunit.xml \
+  && bash /var/www/drupal/web/modules/contrib/tripal/set_phpunit_config.sh
 
 ## Enable module
-WORKDIR /var/www/drupal/web/modules/contrib/tripal_analysis_blast
-RUN service postgresql restart \
+RUN service postgresql start \
   && if [ "${drupalversion%.*}" = "11.4" ]; then \
        drush en tripal_analysis_blast --yes; \
      else \
        /var/www/drupal/vendor/bin/dr en tripal_analysis_blast -n; \
-     fi
+     fi \
+  && service postgresql stop
 
 ## Set files directory permissions
 RUN chown -R www-data:www-data /var/www/drupal \
