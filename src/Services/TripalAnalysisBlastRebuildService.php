@@ -143,9 +143,6 @@ class TripalAnalysisBlastRebuildService {
       // field to the bundle. If by chance the field already exists,
       // it will be skipped. This call generates a log message.
       foreach ($field_definitions as $field_definition) {
-        // Update field name in definition to match conventions.
-        $field_definition['name'] = $bundle->getId() . '_' . $field_definition['name'];
-
         // Skip if field already exists.
         $machine_name = $bundle->getId() . '_' . $field_plugin_id;
         $field = FieldConfig::loadByName('tripal_entity', $bundle->getId(), $machine_name);
