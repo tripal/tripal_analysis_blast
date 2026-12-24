@@ -15,7 +15,8 @@ COPY . /var/www/drupal/web/modules/contrib/tripal_analysis_blast
 WORKDIR /var/www/drupal
 
 ## Set correct config based on versions.
-RUN rm -f ./phpunit.xml \
+RUN cd web/modules/contrib/tripal_analysis_blast \
+  && rm -f ./phpunit.xml \
   && bash /var/www/drupal/web/modules/contrib/tripal/set_phpunit_config.sh
 
 ## Enable module
