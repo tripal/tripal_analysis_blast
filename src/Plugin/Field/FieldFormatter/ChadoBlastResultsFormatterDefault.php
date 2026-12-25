@@ -111,7 +111,7 @@ class ChadoBlastResultsFormatterDefault extends ChadoFormatterBase implements Co
   /**
    * {@inheritdoc}
    */
-  public function viewElements(FieldItemListInterface $items, $langcode) {
+  public function viewElements(FieldItemListInterface $items, $langcode): array {
     $elements = parent::viewElements($items, $langcode);
 
     // Attaches the javascrip for visualization as defined in

@@ -135,7 +135,7 @@ class BlastImporter extends ChadoImporterBase {
    *
    * @return static
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new static(
       $configuration,
       $plugin_id,
@@ -187,7 +187,7 @@ class BlastImporter extends ChadoImporterBase {
   /**
    * {@inheritdoc}
    */
-  public function form($form, &$form_state) {
+  public function form($form, &$form_state): array {
 
     $form = [];
 

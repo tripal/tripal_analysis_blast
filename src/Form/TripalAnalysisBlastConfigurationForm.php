@@ -59,7 +59,7 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('database'),
       $container->get('tripal_chado.database'),
@@ -69,14 +69,14 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'tripal_analysis_blast_configuration';
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames() {
+  protected function getEditableConfigNames(): array {
     return [
       static::SETTINGS,
     ];
@@ -85,7 +85,7 @@ class TripalAnalysisBlastConfigurationForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
 
     // Attach css for this form.
     $form['#attached']['library'][] = 'tripal_analysis_blast/tripal-analysis-blast-configuration';

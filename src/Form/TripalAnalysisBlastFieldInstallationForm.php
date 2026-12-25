@@ -44,7 +44,7 @@ class TripalAnalysisBlastFieldInstallationForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('tripal_analysis_blast.rebuild_service'),
     );

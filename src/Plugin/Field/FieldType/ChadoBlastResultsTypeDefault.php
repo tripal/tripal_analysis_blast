@@ -57,7 +57,7 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function defaultFieldSettings() {
+  public static function defaultFieldSettings(): array {
     $field_settings = parent::defaultFieldSettings();
     $field_settings['termIdSpace'] = 'format';
     $field_settings['termAccession'] = '1333';
@@ -67,7 +67,7 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function defaultStorageSettings() {
+  public static function defaultStorageSettings(): array {
     $storage_settings = parent::defaultStorageSettings();
 
     $storage_settings['storage_plugin_id'] = 'chado_storage';
@@ -80,7 +80,7 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public function storageSettingsForm(array &$form, FormStateInterface $form_state, $has_data) {
+  public function storageSettingsForm(array &$form, FormStateInterface $form_state, $has_data): array {
     $elements = parent::storageSettingsForm($form, $form_state, $has_data);
     // Partially fixes bug from issue #2568 if try to add to incompatible type.
     $elements ??= [];
@@ -90,7 +90,7 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function tripalTypes($field_definition) {
+  public static function tripalTypes($field_definition): array {
 
     // Retrieve the storage settings.
     $entity_type_id = $field_definition->getTargetEntityTypeId();
@@ -125,7 +125,7 @@ class ChadoBlastResultsTypeDefault extends ChadoFieldItemBase {
   /**
    * {@inheritdoc}
    */
-  public static function generateSampleValue(FieldDefinitionInterface $field_definition) {
+  public static function generateSampleValue(FieldDefinitionInterface $field_definition): array {
     $values = [];
 
     // Generate a generic empty value to use as a sample.
