@@ -10,6 +10,7 @@ use Drupal\tripal_chado\TripalStorage\ChadoTextStoragePropertyType;
 use Drupal\tripal\Entity\TripalEntityType;
 use Drupal\tripal\TripalVocabTerms\Interfaces\TripalIdSpaceInterface;
 use Drupal\tripal\TripalVocabTerms\PluginManagers\TripalCollectionPluginManager;
+use Drupal\tripal\TripalVocabTerms\TripalTerm;
 use Drupal\tripal_analysis_blast\Plugin\Field\FieldType\ChadoBlastResultsTypeDefault;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -189,8 +190,10 @@ class ChadoBlastResultsTypeDefaultTest extends UnitTestCase {
    * can be instantiated in a unit test.
    */
   private function setUpIdspaceContainer(): void {
+    $term = $this->createMock(TripalTerm::class);
+
     $idspace = $this->prophesize(TripalIdSpaceInterface::class);
-    $idspace->getTerm(Argument::any())->willReturn(new \stdClass());
+    $idspace->getTerm(Argument::any())->willReturn($term);
 
     $idspace_manager = $this->prophesize(TripalCollectionPluginManager::class);
     $idspace_manager->loadCollection(Argument::any())->willReturn($idspace->reveal());
