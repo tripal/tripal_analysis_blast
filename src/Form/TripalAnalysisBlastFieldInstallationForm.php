@@ -53,14 +53,14 @@ class TripalAnalysisBlastFieldInstallationForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'tripal_analysis_blast_field_installation';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
 
     // This form consists of basically a single button.
     $form['description'] = [
