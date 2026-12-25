@@ -6,6 +6,7 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tripal_analysis_blast\Hook\TripalAnalysisBlastHooks;
 use Drupal\tripal_analysis_blast\Services\TripalAnalysisBlastRebuildService;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -14,6 +15,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('tripal-analysis-blast')]
 #[RunTestsInSeparateProcesses]
+#[AllowMockObjectsWithoutExpectations]
 class TripalAnalysisBlastHooksTest extends UnitTestCase {
 
   /**

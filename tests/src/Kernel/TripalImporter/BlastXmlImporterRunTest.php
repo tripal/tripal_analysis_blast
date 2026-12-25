@@ -9,6 +9,7 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\tripal_analysis_blast\Plugin\TripalImporter\BlastImporter;
 use Drupal\tripal\Services\TripalLogger;
 use Drupal\tripal_chado\Database\ChadoConnection;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -17,6 +18,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('tripal-analysis-blast')]
 #[RunTestsInSeparateProcesses]
+#[AllowMockObjectsWithoutExpectations]
 class BlastXmlImporterRunTest extends ChadoTestKernelBase {
 
   use UserCreationTrait;

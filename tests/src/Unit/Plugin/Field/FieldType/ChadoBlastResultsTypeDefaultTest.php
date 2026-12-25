@@ -12,6 +12,7 @@ use Drupal\tripal\TripalVocabTerms\Interfaces\TripalIdSpaceInterface;
 use Drupal\tripal\TripalVocabTerms\PluginManagers\TripalCollectionPluginManager;
 use Drupal\tripal\TripalVocabTerms\TripalTerm;
 use Drupal\tripal_analysis_blast\Plugin\Field\FieldType\ChadoBlastResultsTypeDefault;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use Prophecy\Argument;
@@ -22,6 +23,7 @@ use Prophecy\Argument;
 #[CoversClass(ChadoBlastResultsTypeDefault::class)]
 #[Group('tripal-field')]
 #[Group('tripal-analysis-blast')]
+#[AllowMockObjectsWithoutExpectations]
 class ChadoBlastResultsTypeDefaultTest extends UnitTestCase {
 
   /**
