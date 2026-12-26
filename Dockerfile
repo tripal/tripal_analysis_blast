@@ -1,4 +1,4 @@
-ARG drupalversion='11.x-dev'
+ARG drupalversion='dev-main'
 ARG phpversion='8.5'
 ARG pgsqlversion="18"
 FROM tripalproject/tripaldocker:drupal${drupalversion}-php${phpversion}-pgsql${pgsqlversion}
@@ -21,11 +21,12 @@ RUN cd web/modules/contrib/tripal_analysis_blast \
 
 ## Enable module
 RUN service postgresql start \
-  && if [ "${drupalversion%.*}" = "11.4" ]; then \
-       drush en tripal_analysis_blast --yes; \
-     else \
-       /var/www/drupal/vendor/bin/dr en tripal_analysis_blast -n; \
-     fi \
+  && case "$drupalversion" in \
+    11.4*) \
+      drush en tripal_analysis_blast --yes ;; \
+    *) \
+     /var/www/drupal/vendor/bin/dr en tripal_analysis_blast --no-interaction ;; \
+  esac \
   && service postgresql stop
 
 ## Set files directory permissions
