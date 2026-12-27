@@ -9,7 +9,6 @@ use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\tripal_analysis_blast\Plugin\TripalImporter\BlastImporter;
 use Drupal\tripal\Services\TripalLogger;
 use Drupal\tripal_chado\Database\ChadoConnection;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -18,7 +17,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('tripal-analysis-blast')]
 #[RunTestsInSeparateProcesses]
-#[AllowMockObjectsWithoutExpectations]
 class BlastXmlImporterRunTest extends ChadoTestKernelBase {
 
   use UserCreationTrait;
@@ -180,9 +178,7 @@ class BlastXmlImporterRunTest extends ChadoTestKernelBase {
     $container = \Drupal::getContainer();
 
     // Create a mocked logger so we can access messages from the Tripal logger.
-    $mock_logger = $this->getMockBuilder(TripalLogger::class)
-      ->onlyMethods(['notice', 'warning', 'error'])
-      ->getMock();
+    $mock_logger = $this->createStub(TripalLogger::class);
     $mock_logger->method('notice')
       ->willReturnCallback(function ($message, $context, $options) {
           $this->logger_output .= 'NOTICE: ' . str_replace(array_keys($context), $context, $message) . "\n";

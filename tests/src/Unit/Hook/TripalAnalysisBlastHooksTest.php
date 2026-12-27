@@ -6,7 +6,6 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tripal_analysis_blast\Hook\TripalAnalysisBlastHooks;
 use Drupal\tripal_analysis_blast\Services\TripalAnalysisBlastRebuildService;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -15,7 +14,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('tripal-analysis-blast')]
 #[RunTestsInSeparateProcesses]
-#[AllowMockObjectsWithoutExpectations]
 class TripalAnalysisBlastHooksTest extends UnitTestCase {
 
   /**
@@ -23,11 +21,11 @@ class TripalAnalysisBlastHooksTest extends UnitTestCase {
    */
   public function testHelpPage(): void {
     // Create a mock dependency for the hooks class.
-    $rebuild_service = $this->createMock(TripalAnalysisBlastRebuildService::class);
+    $rebuild_service = $this->createStub(TripalAnalysisBlastRebuildService::class);
     $hooks = new TripalAnalysisBlastHooks($rebuild_service);
     $hooks->setStringTranslation($this->getStringTranslationStub());
 
-    $route_match = $this->createMock(RouteMatchInterface::class);
+    $route_match = $this->createStub(RouteMatchInterface::class);
     $output = $hooks->help('help.page.tripal_analysis_blast', $route_match);
 
     $this->assertIsString($output, 'Expect that output from the help hook is a string');
@@ -41,11 +39,11 @@ class TripalAnalysisBlastHooksTest extends UnitTestCase {
    */
   public function testHelpForUnknownRoute(): void {
     // Create a mock dependency for the hooks class.
-    $rebuild_service = $this->createMock(TripalAnalysisBlastRebuildService::class);
+    $rebuild_service = $this->createStub(TripalAnalysisBlastRebuildService::class);
     $hooks = new TripalAnalysisBlastHooks($rebuild_service);
     $hooks->setStringTranslation($this->getStringTranslationStub());
 
-    $route_match = $this->createMock(RouteMatchInterface::class);
+    $route_match = $this->createStub(RouteMatchInterface::class);
     $output = $hooks->help('help.page.tripal_chado', $route_match);
 
     $this->assertNull($output, 'Expect no output on a help route not from this module');
