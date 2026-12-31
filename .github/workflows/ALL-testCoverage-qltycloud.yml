@@ -19,7 +19,7 @@ jobs:
       - name: 'Checkout Repository'
         uses: 'actions/checkout@v7'
       - name: 'Run Automated testing + report coverage'
-        uses: 'tripal/test-tripal-action@d28475cf6adc8979a6cad6b9d773252411189632'
+        uses: 'tripal/test-tripal-action@v1.11'
         with:
           directory-name: 'tripal_analysis_blast'
           modules: ''
